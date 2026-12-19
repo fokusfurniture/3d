@@ -54,7 +54,6 @@ section[hidden]{display:none}
 <section id="v3">
 <div id="stage"><canvas id="cv"></canvas><div id="lb"></div><div class="hint">Geser untuk memutar, cubit untuk zoom</div></div>
 <div class="panel">
-<div class="row" id="mods"><button class="btn on" data-m="1">Model 1</button><button class="btn" data-m="2">Model 2 (referensi)</button></div>
 <div class="row" id="views">
 <button class="btn on" data-v="p">Perspektif</button><button class="btn" data-v="f">Depan</button><button class="btn" data-v="s">Samping</button><button class="btn" data-v="t">Atas</button>
 </div>
@@ -201,7 +200,7 @@ function loop(){
  A.door=ease(A.door,st.door?1:0);A.led=ease(A.led,st.led?1:0);
  bedP.rotation.x=A.bed*Math.PI/2;bedP.position.y=40*A.bed;dec.visible=A.bed<.02;
  doors.forEach(d=>d.pv.rotation.y=d.s*A.door*1.75);
- led1.visible=A.led>.5&&mod===1;led2.visible=A.led>.5;L1.intensity=(mod===1?.9:0)*A.led;L2.intensity=.9*A.led;
+ led1.visible=A.led>.5;led2.visible=A.led>.5;L1.intensity=.9*A.led;L2.intensity=.9*A.led;
  ['th','ph','r'].forEach(k=>cur[k]+=(goal[k]-cur[k])*.18);cur.t.lerp(goal.t,.18);
  const r=cur.r*Math.max(1,.95/asp),t=cur.t;
  cam.position.set(t.x+r*Math.sin(cur.ph)*Math.sin(cur.th),t.y+r*Math.cos(cur.ph),t.z+r*Math.sin(cur.ph)*Math.cos(cur.th));
@@ -209,13 +208,6 @@ function loop(){
  if(st.dim){const w=stage.clientWidth,h=stage.clientHeight;
   dimL.forEach(d=>{tmp.copy(d.p).project(cam);d.e.style.display=tmp.z>1?'none':'';d.e.style.left=(tmp.x*.5+.5)*w+'px';d.e.style.top=(-tmp.y*.5+.5)*h+'px'})}
 }
-let mod=1;
-function setModel(n){mod=n;const b=n===2;
- pL.scale.x=b?1.2:1;pL.position.x=b?-97:-97.5;pR.scale.x=b?3.8:1;pR.position.x=b?90.5:97.5;
- IN.scale.x=b?175/190:1;IN.position.x=b?-6.5:0;
- deskP.scale.x=b?1.138:1;deskP.position.x=b?-11.9:0;dec.scale.x=1/(deskP.scale.x*IN.scale.x);
- document.querySelectorAll('#mods .btn').forEach(x=>x.classList.toggle('on',+x.dataset.m===n))}
-document.querySelectorAll('#mods .btn').forEach(x=>x.onclick=()=>setModel(+x.dataset.m));
 dimG.visible=false;labels.style.display='none';rs();loop();
 /* ---------- 2D ---------- */
 const ln=(a,b,c,d,k)=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" class="${k||'th'}"/>`;
