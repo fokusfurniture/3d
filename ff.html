@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ruang Fokus Furniture 3D</title>
+<meta name="claude:search" content="Model 3D interaktif sebuah ruang kantor kecil toko furnitur, dibuat dari dua foto. Ruangan bisa diputar seperti maket, dilihat dari dalam, dan perabotnya bisa disembunyikan.">
+<style>
+:root{color-scheme:light;--bg:#dfe3e0;--panel:#f7f8f6;--ink:#1e241f;--accent:#4f7a3a;--on:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#1b201d;--panel:#272e29;--ink:#e8ece7;--accent:#9cc77f;--on:#17200f}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#1b201d;--panel:#272e29;--ink:#e8ece7;--accent:#9cc77f;--on:#17200f}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px system-ui,sans-serif;overflow:hidden}
+body{display:flex;flex-direction:column}
+header{padding:10px 14px}
+h1{font-size:18px;margin:0}
+p{margin:2px 0 0;font-size:13px;opacity:.8}
+#view{flex:1;min-height:0;touch-action:none;cursor:grab}
+canvas{display:block}
+nav{display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px;background:var(--panel)}
+button{flex:1 1 auto;font:inherit;padding:10px;border:1.5px solid var(--accent);border-radius:8px;background:none;color:var(--ink);cursor:pointer}
+button[aria-pressed="true"]{background:var(--accent);color:var(--on)}
+</style>
+</head>
+<body>
+<header><h1>Ruang Fokus Furniture</h1><p id="hint"></p></header>
+<div id="view"></div>
+<nav>
+<button id="bMaket" aria-pressed="true">Maket</button>
+<button id="bF1" aria-pressed="false">Sisi pintu</button>
+<button id="bF2" aria-pressed="false">Sisi belakang</button>
+<button id="bPer" aria-pressed="true">Perabot</button>
+</nav>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const T=THREE,V=document.getElementById('view');
+const R=new T.WebGLRenderer({antialias:true,alpha:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));V.appendChild(R.domElement);
+const S=new T.Scene(),C=new T.PerspectiveCamera(60,1,.05,60);
+S.add(new T.HemisphereLight(0xffffff,0x8a7f70,.78));
+const bulb=new T.PointLight(0xfff4e0,.35,9);bulb.position.set(.3,2.65,0);S.add(bulb);
+const sun=new T.DirectionalLight(0xffffff,.18);sun.position.set(1,2,-2);S.add(sun);
+
+function tex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.anisotropy=4;return t}
+const M=(c,o={})=>new T.MeshLambertMaterial(Object.assign({color:c},o));
+function box(p,w,h,d,x,y,z,c){const m=new T.Mesh(new T.BoxGeometry(w,h,d),c.isMaterial?c:M(c));m.position.set(x,y,z);p.add(m);return m}
+function cyl(p,r,h,x,y,z,c,r2){const m=new T.Mesh(new T.CylinderGeometry(r,r2||r,h,32),M(c));m.position.set(x,y,z);p.add(m);return m}
+function group(){const g=new T.Group();S.add(g);return g}
+
+/* lantai anyaman */
+const weave=tex(128,128,g=>{g.fillStyle='#7a5418';g.fillRect(0,0,128,128);
+for(let i=0;i<4;i++)for(let j=0;j<4;j++){const x=i*32,y=j*32,h=(i+j)%2;
+for(let k=0;k<2;k++){g.fillStyle=k?'#c9a455':'#b38a35';h?g.fillRect(x+1,y+3+k*15,30,11):g.fillRect(x+3+k*15,y+1,11,30)}}});
+weave.wrapS=weave.wrapT=T.RepeatWrapping;weave.repeat.set(6,6);
+box(S,3.2,.06,3.2,0,-.03,0,M(0xffffff,{map:weave}));
+weave.repeat.set(6,6);
+const w2=weave.clone();w2.needsUpdate=true;w2.repeat.set(2,3);
+box(S,.87,.06,1.4,-1.165,-.031,2.3,M(0xffffff,{map:w2}));
+
+/* dinding bernoda */
+const dirty=tex(256,256,g=>{g.fillStyle='#e9e9e6';g.fillRect(0,0,256,256);
+const gr=g.createLinearGradient(0,100,0,256);gr.addColorStop(0,'#0000');gr.addColorStop(.7,'#55504528');gr.addColorStop(1,'#55504510');g.fillStyle=gr;g.fillRect(0,0,256,256);
+for(let i=0;i<500;i++){g.fillStyle='rgba(80,70,55,.06)';g.fillRect(Math.random()*256,120+Math.random()*130,3,2)}});
+const wm=M(0xffffff,{map:dirty});
+const H=2.9,front=group(),back=group(),left=group(),right=group(),ceil=group();
+function wall(g,w,h,x,y,z,alongZ){box(g,alongZ?.08:w,h,alongZ?w:.08,x,y,z,wm);
+if(y-h/2<.01)box(g,alongZ?.1:w,.09,alongZ?w:.1,x,.045,z,0x1d1b19);
+if(y+h/2>H-.01)box(g,alongZ?.14:w,.07,alongZ?w:.14,x,H-.035,z,0xf4f4f2)}
+wall(right,3.2,H,1.64,H/2,0,true);
+wall(left,4.6,H,-1.64,H/2,.7,true);
+/* dinding belakang + bukaan */
+wall(back,2.33,H,.435,H/2,1.64);
+wall(back,.87,.85,-1.165,2.475,1.64);
+wall(back,.87,H,-1.165,H/2,3.04);
+wall(back,1.4,H,-.69,H/2,2.34,true);
+/* dinding depan */
+wall(front,.1,H,-1.55,H/2,-1.64);
+wall(front,.45,H,1.375,H/2,-1.64);
+wall(front,2.65,.15,-.175,2.825,-1.64);
+wall(front,1.4,1,.45,.5,-1.64);
+const dk=0x241a15;
+box(front,1.25,2.2,.07,-.875,1.1,-1.63,dk);
+box(front,.14,.035,.05,-.4,1.02,-1.56,0xc9c9c9);box(front,.05,.22,.03,-.34,1.0,-1.585,0xaaaaaa);
+/* ventilasi dan jendela */
+box(front,2.65,.55,.02,-.175,2.475,-1.68,M(0xf3d9b0,{emissive:0x55422c}));
+for(let x=-1.5;x<1.14;x+=.14)box(front,.035,.55,.06,x,2.475,-1.62,dk);
+[2.2,2.75].forEach(y=>box(front,2.65,.05,.09,-.175,y,-1.62,dk));
+box(front,1.4,1.2,.02,.45,1.6,-1.69,M(0xcfe6d8,{emissive:0x52605a}));
+[-.25,.62,1.15].forEach(x=>box(front,.05,1.2,.1,x,1.6,-1.61,dk));
+box(front,1.45,.06,.2,.45,1.02,-1.57,dk);
+for(let y=1.14;y<2.15;y+=.11)box(front,.5,.02,.05,.885,y,-1.61,0x3a332e);
+const sign=tex(512,384,g=>{g.translate(512,0);g.scale(-1,1);g.textAlign='center';g.lineWidth=14;g.lineJoin='round';g.strokeStyle='#fff';
+g.font='bold 130px system-ui';[['Fokus','#5d7f3c',160],['Furniture','#a89456',290]].forEach(([t,c,y])=>{g.strokeText(t,256,y,490);g.fillStyle=c;g.fillText(t,256,y,490)})});
+const sm=new T.Mesh(new T.PlaneGeometry(.8,.6),new T.MeshBasicMaterial({map:sign,transparent:true}));sm.position.set(.185,1.6,-1.6);front.add(sm);
+/* AC */
+box(front,.95,.3,.24,.65,2.48,-1.48,0xf6f6f4);box(front,.8,.05,.02,.65,2.37,-1.355,0x333333);
+
+/* dinding belakang: saklar, kabel, lubang */
+box(back,.11,.11,.03,-.25,1.56,1.59,0xe8dfc6);box(back,.11,.11,.03,-.25,1.42,1.59,0xe8dfc6);
+box(back,.012,1.35,.012,-.25,.72,1.57,0xd8d5cc);
+[[1.25,2.62],[.8,2.6],[.4,2.58],[.02,2.56],[-.34,2.54]].forEach(([x,y],i)=>{const m=cyl(back,i<4?.022:.05,.01,x,y,1.597,0x6f655a);m.rotation.x=Math.PI/2});
+/* cermin di dinding kanan */
+box(right,.025,1.45,.9,1.585,1.2,-.25,M(0x9fb4b8,{emissive:0x27343a}));
+
+/* plafon + lampu */
+box(ceil,3.3,.05,3.3,0,H+.025,0,0xdcdcd8);box(ceil,.9,.05,1.4,-1.165,H+.02,2.34,0xdcdcd8);
+box(ceil,.14,.1,.14,.3,H-.05,0,0xffffff);
+const lamp=new T.Mesh(new T.SphereGeometry(.085,20,16),new T.MeshBasicMaterial({color:0xfffbe8}));lamp.position.set(.3,H-.18,0);ceil.add(lamp);
+
+/* perabot */
+const F=group();
+/* rak buku */
+const wh=0xeeece4;
+box(F,.04,1.8,.8,1.58,.9,-1.18,wh);
+[-1.57,-1.18,-.79].forEach(z=>box(F,.38,1.8,.025,1.4,.9,z,wh));
+[.03,.4,.75,1.1,1.8].forEach(y=>box(F,.38,.03,.8,1.4,y,-1.18,wh));
+[-1.375,-.985].forEach(z=>{box(F,.03,.67,.375,1.2,1.45,z,wh);box(F,.02,.04,.04,1.18,1.45,z+(z<-1.2?.13:-.13),0x444444)});
+const cols=[0x222222,0x2f4a3a,0xc9c23a,0xb8432f,0x38352f,0x2b8a80,0xd9d5c8];
+let n=0;[.42,.77].forEach(y=>[-1.54,-1.15].forEach(z0=>{for(let z=z0;z<z0+.3;z+=.045){const h=.24+(n*7%5)*.012;box(F,.27,h,.035,1.39,y+h/2,z,cols[n++%7])}}));
+box(F,.22,.05,.16,1.4,1.84,-1.4,0xf2f2f2);box(F,.25,.07,.3,1.4,1.85,-1.05,0x8d7a55);
+/* matras, kotak sampel */
+box(F,.66,.13,1.75,1.25,.065,.55,0x66686a);
+box(F,.2,.3,.34,1.45,.28,-.2,0xe9e6dd);box(F,.2,.06,.3,1.45,.46,-.2,0xd8c51f);
+/* meja oval */
+const meja=cyl(F,.55,.045,.6,.6,.3,0x9a6a3c);meja.scale.z=1.25;
+box(F,.5,.58,.06,.6,.29,.05,0x3b261b);box(F,.5,.58,.06,.6,.29,.6,0xe6e2d8);
+cyl(F,.04,.2,.28,.72,-.02,0xcfe4ee);cyl(F,.022,.035,.28,.84,-.02,0x1d5fa8);
+box(F,.3,.02,.24,.55,.632,.12,0xe27c3c);box(F,.29,.015,.22,.54,.65,.12,0xfafaf6);
+box(F,.17,.03,.23,.68,.637,.45,0x8d2a28);box(F,.06,.025,.16,.68,.665,.45,0xf0f0ea);
+/* stopkontak, kipas, tas, kardus, papan data */
+box(F,.34,.04,.07,-.55,.02,1.35,0xece8da);
+cyl(F,.15,.05,-1.3,.025,1.85,0x777c80);cyl(F,.025,.42,-1.3,.26,1.85,0xcccccc);
+const fan=new T.Group();fan.position.set(-1.3,.56,1.85);fan.rotation.y=2.4;F.add(fan);
+[0,.07].forEach(z=>{const r=new T.Mesh(new T.TorusGeometry(.2,.012,8,32),M(0x555a5e));r.position.z=z;fan.add(r)});
+for(let i=0;i<8;i++){const s=box(fan,.4,.006,.006,0,0,.07,0x666a6e);s.rotation.z=i*Math.PI/8}
+cyl(fan,.06,.1,0,0,.02,0xdddddd).rotation.x=Math.PI/2;
+box(F,.22,.42,.3,-1.45,.21,2.3,0x2a2527);box(F,.2,.36,.14,-1.45,.18,2.53,0x6b2430);
+box(F,.36,.56,.32,-1.4,.28,2.82,0xa9804e);
+const board=tex(512,512,g=>{g.fillStyle='#f4f5f3';g.fillRect(0,0,512,512);g.strokeStyle='#555';g.lineWidth=2;
+for(let y=60;y<500;y+=24){g.beginPath();g.moveTo(15,y);g.lineTo(497,y);g.stroke()}
+[15,110,200,320,370,420,497].forEach(x=>{g.beginPath();g.moveTo(x,60);g.lineTo(x,492);g.stroke()});
+g.fillStyle='#222';g.font='bold 28px system-ui';g.fillText('Papan jadwal',20,42);
+for(let y=72;y<400;y+=24){g.fillRect(22,y,40+y*7%40,5);g.fillRect(210,y,40+y*3%60,5)}});
+const bm=new T.Mesh(new T.PlaneGeometry(1,1.1),M(0xffffff,{map:board}));bm.rotation.y=Math.PI/2;bm.position.set(-1.595,1.55,2.3);F.add(bm);
+
+/* kamera */
+let mode='maket',th=-.75,ph=.95,rad=6,yaw=0,pit=0,zoom=1;
+const hint=document.getElementById('hint');
+function setMode(m){mode=m;zoom=1;
+if(m==='maket'){th=-.75;ph=.95}
+if(m==='f1'){C.position.set(-.55,1.95,1.35);yaw=-.35;pit=-.24}
+if(m==='f2'){C.position.set(.1,1.75,-1.4);yaw=Math.PI;pit=-.16}
+['maket','f1','f2'].forEach((k,i)=>document.getElementById(['bMaket','bF1','bF2'][i]).setAttribute('aria-pressed',k===m));
+hint.textContent=m==='maket'?'Geser untuk memutar, cubit untuk zoom':'Geser untuk melihat sekeliling, cubit untuk zoom';draw()}
+function draw(){
+const a=C.aspect;
+if(mode==='maket'){C.fov=40;const d=rad*zoom*Math.max(1,.95/a);
+C.position.set(d*Math.sin(ph)*Math.sin(th),1.1+d*Math.cos(ph),.3+d*Math.sin(ph)*Math.cos(th));C.lookAt(0,1.1,.3);
+const p=C.position;front.visible=p.z>-1.6;back.visible=p.z<1.6;left.visible=p.x>-1.6;right.visible=p.x<1.6;ceil.visible=p.y<H}
+else{C.fov=Math.min(100,Math.max(30,Math.min(92,2*Math.atan(Math.tan(.7)/a)*180/Math.PI))*zoom);
+C.rotation.set(pit,yaw,0,'YXZ');front.visible=back.visible=left.visible=right.visible=ceil.visible=true}
+C.updateProjectionMatrix();R.render(S,C)}
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const P=new Map();let pd=0;
+V.onpointerdown=e=>{P.set(e.pointerId,[e.clientX,e.clientY]);V.setPointerCapture(e.pointerId);pd=0};
+V.onpointerup=V.onpointercancel=e=>{P.delete(e.pointerId);pd=0};
+V.onpointermove=e=>{const o=P.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];P.set(e.pointerId,[e.clientX,e.clientY]);
+if(P.size>1){const[a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd&&d)zoom=clamp(zoom*pd/d,.45,1.6);pd=d}
+else if(mode==='maket'){th-=dx*.008;ph=clamp(ph-dy*.006,.12,1.55)}
+else{yaw+=dx*.004;pit=clamp(pit+dy*.004,-1.2,1.2)}
+draw()};
+V.addEventListener('wheel',e=>{e.preventDefault();zoom=clamp(zoom*(1+e.deltaY*.001),.45,1.6);draw()},{passive:false});
+bMaket.onclick=()=>setMode('maket');bF1.onclick=()=>setMode('f1');bF2.onclick=()=>setMode('f2');
+bPer.onclick=()=>{F.visible=!F.visible;bPer.setAttribute('aria-pressed',F.visible);draw()};
+new ResizeObserver(()=>{const w=V.clientWidth,h=V.clientHeight;if(!w||!h)return;R.setSize(w,h);C.aspect=w/h;draw()}).observe(V);
+setMode('maket');
+</script>
+</body>
+</html>
