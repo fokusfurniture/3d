@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Fokus Furniture – Logo 3D</title>
+<meta name="claude:search" content="Logo 3D animasi Fokus Furniture: kotak hitam dengan huruf F putih menempel sejak awal. Ada lima gaya gerak yang bisa dipilih: putar dan melayang, lapisan terpisah, kubus berputar, koin berbalik, dan neon garis. Bisa digeser dengan mouse atau jari. Mirip logo motion atau logo reveal 3D.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#d9d8d6;--bg2:#efeeec;--ink:#141414;--muted:#6b6a67;--shadow:rgba(0,0,0,.28)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#1c1c1d;--bg2:#2c2c2e;--ink:#f3f2ef;--muted:#9a9894;--shadow:rgba(0,0,0,.6)}}
+:root[data-theme="dark"]{--bg:#1c1c1d;--bg2:#2c2c2e;--ink:#f3f2ef;--muted:#9a9894;--shadow:rgba(0,0,0,.6)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 35%,var(--bg2),var(--bg) 70%);color:var(--ink);
+ font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:background .5s,color .5s}
+body.neon{background:radial-gradient(ellipse at 50% 40%,#12182a,#05060b 75%);color:#e8f4ff;--muted:#7f93b3;--ink:#e8f4ff}
+#stage{position:relative;width:min(92vw,540px);aspect-ratio:1/1;max-height:58vh;touch-action:none;cursor:grab}
+#stage:active{cursor:grabbing}
+canvas{display:block;width:100%;height:100%}
+#floor{position:absolute;left:20%;right:20%;bottom:6%;height:7%;border-radius:50%;background:radial-gradient(ellipse at center,var(--shadow),transparent 70%);filter:blur(6px);pointer-events:none;transition:opacity .4s}
+body.neon #floor{opacity:0!important}
+.brand{margin-top:1.5vh;text-align:center}
+.brand b{display:block;font-size:clamp(20px,5vw,28px);letter-spacing:.32em;font-weight:700;padding-left:.32em}
+.brand span{display:block;margin-top:6px;font-size:clamp(11px,2.8vw,13px);letter-spacing:.5em;color:var(--muted);padding-left:.5em}
+nav{margin-top:3vh;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:0 12px}
+nav button{font:inherit;font-size:14px;color:var(--ink);background:transparent;border:1.5px solid var(--muted);padding:9px 16px;border-radius:2px;cursor:pointer;min-height:40px}
+nav button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+body.neon nav button[aria-pressed="true"]{color:#05060b}
+nav button:focus-visible{outline:3px solid var(--muted);outline-offset:3px}
+</style>
+</head>
+<body>
+<div id="stage"><div id="floor"></div></div>
+<div class="brand"><b>FOKUS</b><span>FURNITURE</span></div>
+<nav id="tabs" aria-label="Gaya animasi">
+ <button type="button" data-m="spin" aria-pressed="true">Putar</button>
+ <button type="button" data-m="layer" aria-pressed="false">Lapisan</button>
+ <button type="button" data-m="cube" aria-pressed="false">Kubus</button>
+ <button type="button" data-m="coin" aria-pressed="false">Koin</button>
+ <button type="button" data-m="neon" aria-pressed="false">Neon</button>
+</nav>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+var stage=document.getElementById('stage'),floorEl=document.getElementById('floor');
+var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+var renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
+stage.insertBefore(renderer.domElement,floorEl);
+var scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(32,1,.1,100);
+camera.position.set(0,0,12);
+scene.add(new THREE.AmbientLight(0xffffff,.55));
+var key=new THREE.DirectionalLight(0xffffff,1);key.position.set(3,4,6);scene.add(key);
+var rim=new THREE.DirectionalLight(0xbcc8ff,.8);rim.position.set(-5,-2,-3);scene.add(rim);
+var glint=new THREE.PointLight(0xffffff,.9,30);glint.position.set(-3,3,5);scene.add(glint);
+
+// Bentuk logo asli (337 satuan, skala 1/100)
+var C=168.5;
+function P(x,y){return new THREE.Vector2((x-C)/100,-(y-C)/100)}
+var fPts=[[47,42],[320,42],[243,120],[140,120],[140,195],[167,195],[47,313]].map(function(p){return P(p[0],p[1])});
+var fShape=new THREE.Shape(fPts);
+var half=1.685,r=.12;
+var sq=new THREE.Shape();
+sq.moveTo(-half+r,-half);sq.lineTo(half-r,-half);sq.quadraticCurveTo(half,-half,half,-half+r);
+sq.lineTo(half,half-r);sq.quadraticCurveTo(half,half,half-r,half);sq.lineTo(-half+r,half);
+sq.quadraticCurveTo(-half,half,-half,half-r);sq.lineTo(-half,-half+r);sq.quadraticCurveTo(-half,-half,-half+r,-half);
+
+var blackMat=new THREE.MeshStandardMaterial({color:0x0a0a0a,roughness:.32,metalness:.35});
+var whiteMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.4,metalness:.05,emissive:0x222222});
+function fGeo(d){return new THREE.ExtrudeGeometry(fShape,{depth:d,bevelEnabled:true,bevelThickness:.025,bevelSize:.025,bevelSegments:3})}
+
+// ===== Grup datar: kotak + F menempel di depan dan belakang =====
+var pd=.55,flat=new THREE.Group();
+var pg=new THREE.ExtrudeGeometry(sq,{depth:pd,bevelEnabled:true,bevelThickness:.05,bevelSize:.05,bevelSegments:4});
+pg.translate(0,0,-pd/2);
+var plate=new THREE.Mesh(pg,blackMat);
+var fg=fGeo(.28),rest=pd/2+.05;
+var fF=new THREE.Mesh(fg,whiteMat);fF.position.z=rest;
+var fB=new THREE.Mesh(fg,whiteMat);fB.rotation.y=Math.PI;fB.position.z=-rest;
+// jejak F di kotak (terlihat saat F terangkat)
+var decalMat=new THREE.MeshStandardMaterial({color:0x242424,roughness:.5,metalness:.3});
+var dF=new THREE.Mesh(new THREE.ShapeGeometry(fShape),decalMat);dF.position.z=pd/2+.056;
+var dB=new THREE.Mesh(new THREE.ShapeGeometry(fShape),decalMat);dB.rotation.y=Math.PI;dB.position.z=-pd/2-.056;
+flat.add(plate,fF,fB,dF,dB);
+
+// ===== Kubus: F di keenam sisi =====
+var cube=new THREE.Group(),cs=3.37;
+cube.add(new THREE.Mesh(new THREE.BoxGeometry(cs,cs,cs),blackMat));
+var cg=fGeo(.1);
+[[0,0],[0,Math.PI/2],[0,Math.PI],[0,-Math.PI/2],[-Math.PI/2,0],[Math.PI/2,0]].forEach(function(a){
+  var pv=new THREE.Object3D();pv.rotation.set(a[0],a[1],0);
+  var m=new THREE.Mesh(cg,whiteMat);m.position.z=cs/2+.005;pv.add(m);cube.add(pv);
+});
+cube.scale.setScalar(.74);
+
+// ===== Neon: garis tepi bercahaya =====
+var neon=new THREE.Group();
+function lines(geo,col,op,sc){
+  var l=new THREE.LineSegments(new THREE.EdgesGeometry(geo,30),new THREE.LineBasicMaterial({color:col,transparent:true,opacity:op}));
+  l.scale.setScalar(sc||1);return l;
+}
+var boxG=new THREE.BoxGeometry(3.37,3.37,.55),fNg=fGeo(.28);
+var nl=[];
+[[boxG,0x38d6ff,1,1],[boxG,0x38d6ff,.25,1.025],[boxG,0x38d6ff,.1,1.05]].forEach(function(a){var l=lines(a[0],a[1],a[2],a[3]);neon.add(l);nl.push(l)});
+function nF(z,ry,col,op,sc){var l=lines(fNg,col,op,sc);l.position.z=z;l.rotation.y=ry;neon.add(l);nl.push(l)}
+nF(rest,0,0xffffff,1,1);nF(rest,0,0xff4fd8,.3,1.04);
+nF(-rest,Math.PI,0xffffff,1,1);nF(-rest,Math.PI,0xff4fd8,.3,1.04);
+
+var world=new THREE.Group();world.add(flat,cube,neon);scene.add(world);
+var groups={spin:flat,layer:flat,coin:flat,cube:cube,neon:neon};
+
+// ===== Interaksi =====
+var tx=0,ty=0,cx=0,cy=0,drag=false,lx=0,ly=0,dYaw=0,dPitch=0;
+stage.addEventListener('pointermove',function(e){
+  var b=stage.getBoundingClientRect();
+  if(drag){dYaw+=(e.clientX-lx)*.01;dPitch=Math.max(-.8,Math.min(.8,dPitch+(e.clientY-ly)*.01));lx=e.clientX;ly=e.clientY}
+  else{tx=((e.clientX-b.left)/b.width-.5)*.5;ty=((e.clientY-b.top)/b.height-.5)*.4}
+});
+stage.addEventListener('pointerdown',function(e){drag=true;lx=e.clientX;ly=e.clientY;stage.setPointerCapture(e.pointerId)});
+['pointerup','pointercancel'].forEach(function(n){stage.addEventListener(n,function(){drag=false})});
+function resize(){var w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+addEventListener('resize',resize);resize();
+
+function cl(v){return Math.max(0,Math.min(1,v))}
+function eo(t){return 1-Math.pow(1-t,4)}
+function eio(t){return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2}
+
+var mode='spin',t0=performance.now();
+function setMode(m){
+  mode=m;t0=performance.now();dYaw=0;dPitch=0;
+  for(var k in groups)groups[k].visible=(groups[k]===groups[m]);
+  document.body.classList.toggle('neon',m==='neon');
+  document.querySelectorAll('#tabs button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.m===m))});
+}
+document.getElementById('tabs').addEventListener('click',function(e){var b=e.target.closest('button');if(b)setMode(b.dataset.m)});
+setMode('spin');
+
+function frame(now){
+  var t=reduce?4:(now-t0)/1000;
+  var s=eo(cl(t/.9));                 // masuk halus, F sudah menempel
+  world.scale.setScalar(.6+.4*s);
+  var yaw=(1-s)*-1.4,pitch=0,y=0;
+  // reset keadaan grup datar
+  fF.position.z=rest;fB.position.z=-rest;
+
+  if(mode==='spin'){
+    var c=t%9,spin=(c>5&&c<6.8)?eio((c-5)/1.8)*Math.PI*2:0;
+    yaw+=Math.sin(t*.9)*.38+spin;pitch=Math.sin(t*.7)*.06;y=Math.sin(t*1.3)*.1;
+  }else if(mode==='layer'){
+    var k=eio(.5-.5*Math.cos(t*1.1));
+    fF.position.z=rest+k*1.7;fB.position.z=-rest-k*1.7;
+    yaw+=-.55+Math.sin(t*.5)*.3;pitch=.22;y=Math.sin(t*1.1)*.05;
+  }else if(mode==='coin'){
+    var ph=(t%3)/3,f=cl(ph/.6),n=Math.floor(t/3);
+    yaw+=n*Math.PI+eio(f)*Math.PI;y=Math.sin(f*Math.PI)*.7;pitch=.1;
+  }else if(mode==='cube'){
+    yaw+=t*.7;pitch=.45+Math.sin(t*.5)*.2;y=Math.sin(t*1.2)*.1;
+  }else if(mode==='neon'){
+    yaw+=t*.6;pitch=Math.sin(t*.4)*.25;
+    var p=.7+.3*Math.sin(t*3),base=[1,.25,.1,1,.3,1,.3];
+    nl.forEach(function(l,i){l.material.opacity=base[i]*(base[i]<1?p+.3:1)});
+  }
+  cx+=(tx-cx)*.06;cy+=(ty-cy)*.06;
+  world.rotation.y=yaw+cx+dYaw;world.rotation.x=pitch+cy*.8+dPitch;world.position.y=y;
+  floorEl.style.transform='scale('+(1-y*.6).toFixed(3)+')';
+  floorEl.style.opacity=(.5+.5*s).toFixed(2);
+  glint.position.x=-3+Math.sin(t*.8)*2.5;
+  renderer.render(scene,camera);requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
