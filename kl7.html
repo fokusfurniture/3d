@@ -160,9 +160,9 @@ const CONFIG={
  designs:[
 {n:"1. Basic (desain utama)",d:"Menara dispenser + microwave, rak piring kaca, 1 kolom laci.",top:285,lac:"p",nd:3,bc:0xf4f2ee,lc:0xc9a57a,hd:0xc9a57a},
 {n:"2. Basic + sudut terbuka",d:"Rak pojok atas terbuka, 2 laci.",top:285,lac:"r",nd:2,corner:1,bc:0xefe9dd,lc:0x6f4e37,hd:0x6f4e37},
-{n:"3. Basic + laci sisi kompor",d:"3 laci di samping kompor.",top:285,lac:"l",nd:3,bc:0xf4f2ee,lc:0xc2a27c,hd:0xc2a27c},
+{n:"3. Basic + laci kanan kompor",d:"3 laci di kanan kompor.",top:285,lac:"r",nd:3,bc:0xf4f2ee,lc:0xc2a27c,hd:0xc2a27c},
 {n:"4. Basic + ambalan",d:"Ambalan di sisi kompor, kabinet tertutup sampai plafon.",top:285,lac:"r",nd:3,oneA:1,bc:0xf1eee6,lc:0x8d9a82,hd:0x8d9a82},
-{n:"5. Sudut terbuka, laci kompor",d:"2 laci di samping kompor, rak pojok terbuka.",top:285,lac:"l",nd:2,corner:1,bc:0xe6dfd3,lc:0x55585a,hd:0x55585a},
+{n:"5. Sudut terbuka, laci kanan",d:"2 laci di kanan kompor, rak pojok terbuka.",top:285,lac:"r",nd:2,corner:1,bc:0xe6dfd3,lc:0x55585a,hd:0x55585a},
 {n:"6. Basic + pantry",d:"Pantry tinggi di ujung sisi kompor.",top:285,lac:"p",nd:3,pantry:1,bc:0xf2efe8,lc:0xa98261,hd:0xa98261},
 {n:"7. Sudut terbuka, 2 laci",d:"Rak pojok terbuka, 2 laci di area persiapan.",top:285,lac:"p",nd:2,corner:1,bc:0xd8c3a0,lc:0xd9d2c4,hd:0xd9d2c4}
  ],drawings:[],
@@ -226,20 +226,20 @@ function side(d){const ox=70,oy=36,Hb=H-10,X=x=>ox+x,Y=y=>oy+H-y,dh=Hb-78,ns=Mat
  if(C.room==="pakaian")s+=ci(X(D/2),Y(Hb-24),3);
  s+=dH(X(0),X(D),Y(0)+30,D)+dV(Y(H),Y(0),X(0)-38,H)+tx(X(D/2),Y(Hb)-18,"rak ±38","middle",8);
  return sheet(D+150,H+120,s,"POTONGAN SAMPING")}
-function layout(c){const A=[],B=[],t=c.top,kv=c.pantry?105:130,L=k=>c.lac.includes(k)?"drawer":"door";
+function layout(c){const A=[],B=[],t=c.top,kv=c.pantry?120:130,L=k=>c.lac.includes(k)?"drawer":"door";
  const m=(w,a,b,y0,y1,k)=>w.push({a,b,y0,y1,k});
  const up=(w,a,b,y0,k)=>{m(w,a,b,y0,Math.min(t,220),k||"door");if(t>220)m(w,a,b,220,t,k==="corner"?k:"door")};
  m(A,0,60,10,82,"blind");m(A,60,140,10,82,"sink");m(A,140,223,10,82,L("p"));
  m(A,223,283,0,115,"disp");m(A,223,283,115,150,"mw");up(A,223,283,150);
  up(A,65,140,150,"glass");up(A,140,223,150);
  const e=c.pantry?75:65,s2=()=>up(B,35,e,150);if(c.corner){m(A,0,65,150,t,"open");m(B,35,e,150,t,"open")}else{up(A,0,65,150,"corner");s2()}
- m(B,60,65,10,82,"blind");m(B,65,kv-30,10,82,c.pantry?"door":L("l"));m(B,kv-30,kv+30,10,82,"gas");
- m(B,kv+30,c.pantry?154:214,10,82,c.pantry?"door":L("r"));
+ m(B,60,kv-30,10,82,"akses");m(B,kv-30,kv+30,10,82,"gas");
+ m(B,kv+30,c.pantry?164:214,10,82,c.pantry?"door":L("r"));
  if(c.oneA){m(B,e,kv-30,150,220,"shelf");m(B,kv+30,214,150,220,"shelf");m(B,e,kv-30,220,t,"door");m(B,kv+30,214,220,t,"door")}else{if(e<kv-30)up(B,e,kv-30,150);if(!c.pantry)up(B,kv+30,214,150)}
  m(B,kv-30,kv+30,155,165,"hood");if(c.oneA)m(B,kv-12,kv+12,165,t,"duct");else up(B,kv-30,kv+30,165);
- if(c.pantry){m(B,154,214,10,150,"door");up(B,154,214,150)}
+ if(c.pantry){m(B,164,214,10,150,"door");up(B,164,214,150)}
  m(A,285,383,0,185,"fridge");if(t>220)m(A,285,383,192,t,"door");
- return{A,B,kv,be:c.pantry?154:214}}
+ return{A,B,kv,be:c.pantry?164:214}}
 function wallSvg(c,w,open){const l=layout(c),len=w==="A"?383:214,ox=50,oy=24,X=u=>ox+(w==="A"?u:len-u),Y=y=>oy+285-y;
  const R=(a,b,y0,y1,f="#fff",sw=.8)=>rc(Math.min(X(a),X(b)),Y(y1),b-a,y1-y0,f,"#222",sw),T=(u,y,t)=>tx(X(u),Y(y),t,"middle",8);
  let s=rc(ox,oy,len,285,"none","#222",1.2);
@@ -251,6 +251,7 @@ function wallSvg(c,w,open){const l=layout(c),len=w==="A"?383:214,ox=50,oy=24,X=u
   else if(k==="mw")s+=R(mid-26,mid+26,y0+2,y0+32,"#555")+tx(X(mid),Y(y0+15),"microwave","middle",8).replace('#222','#fff');
   else if(k==="shelf"||k==="open")[y0+2,y0+36].forEach(y=>s+=ln(X(a),Y(y),X(b),Y(y),"#222",2));
   else if(k==="drawer"){for(let j=1;j<c.nd;j++)s+=ln(X(a),Y(y0+j*h/c.nd),X(b),Y(y0+j*h/c.nd));for(let j=0;j<c.nd;j++){const y=y0+j*h/c.nd;s+=ln(X(mid-10),Y(y+h/c.nd-5),X(mid+10),Y(y+h/c.nd-5),"#222",2);if(open)s+=T(mid,y+7,["panci","wadah","sendok"][j])}}
+  else if(k==="akses"){if(open){s+=ln(X(a),Y(45),X(b),Y(45),"#222",2)+T(mid,60,"akses")+T(mid,22,"sudut")}else s+=ln(X(a+5),Y(10),X(a+5),Y(82))+T(mid+2,45,"pintu")}
   else if(!open){if(k!=="blind"&&k!=="duct"&&b-a>45)s+=ln(X(mid),Y(y0),X(mid),Y(y1));if(k==="glass")s+=T(mid,y0+h/2,"kaca");if(k==="gas")s+=T(mid,45,"pintu")}
   else if(k==="sink")s+=T(mid,22,"siphon + tempat sampah")+ln(X(100),Y(66),X(100),Y(30),"#555",4)+R(112,134,10,38,"#ddd");
   else if(k==="gas")s+=R(mid-15,mid+15,11,55,"#8fb58f")+T(mid,32,"gas");
@@ -265,7 +266,7 @@ function wallSvg(c,w,open){const l=layout(c),len=w==="A"?383:214,ox=50,oy=24,X=u
  s+=dH(ox,ox+len,Y(0)+34,len)+dV(Y(c.top),Y(0),ox-28,c.top)+dV(Y(86),Y(0),ox-10,86)+dV(Y(150),Y(86),ox+len+18,64);
  return sheet(len+90,360,s,(open?"TAMPAK DALAM ":"TAMPAK DEPAN ")+(w==="A"?"SISI SINK":"SISI KOMPOR"))}
 function denah(c){const l=layout(c),o=40;let s=ln(o,o,o+383,o,"#222",4)+ln(o,o,o,o+214,"#222",4)+rc(o,o,223,60,"#eee")+rc(o,o+60,60,l.be-60,"#eee")+rc(o+223,o,60,60)+rc(o+285,o,98,68,"#ddd")+rc(o+78,o+14,44,32,"#ccc")+rc(o+8,o+l.kv-30,44,60,"#555");
- if(c.pantry)s+=rc(o,o+154,60,60,"#ccc")+tx(o+30,o+188,"pantry");
+ if(c.pantry)s+=rc(o,o+164,60,50,"#ccc")+tx(o+30,o+192,"pantry");
  s+=tx(o+100,o+56,"sink")+tx(o+253,o+34,"disp+MW")+tx(o+334,o+38,"kulkas")+tx(o+84,o+l.kv+3,"kompor")+dH(o,o+383,o-14,383)+dV(o,o+214,o-14,214)+dV(o,o+60,o+210,60);
  return sheet(450,290,s,"DENAH")}
 function drawings(){if(!show.gambar)return;const d=C.designs[cur];$("#dr").innerHTML=[denah(d),wallSvg(d,"A"),wallSvg(d,"B"),wallSvg(d,"A",1),wallSvg(d,"B",1)].map(v=>'<figure class="card fig">'+v+'<figcaption>'+d.n+'</figcaption></figure>').join("")}
@@ -341,10 +342,13 @@ function build(c){S.remove(G);G=new THREE.Group();S.add(G);doors=[];drws=[];
   if(k==="shelf"){[y0,y0+34].forEach(y=>{bx(p,a,b,y,y+2.5,0,d-4,low);plates(p,a,b,y+2.5,14)});return}
   if(k==="open"){bx(p,p===B?0:a,b,y0,y1,0,1,low);bx(p,b-2,b,y0,y1,0,35,up);[y0,185,220,y1-2].forEach((y,i)=>{bx(p,a,b,y,y+2,1,35,low);if(i<3)plates(p,a,b-4,y+2,18)});return}
   if(k==="corner"){bx(p,0,b,y0,y0+1.5,0,33,inn);bx(p,0,b,y1-1.5,y1,0,33,inn);bx(p,0,b,y0,y1,0,1,inn);bx(p,b-1.5,b,y0,y1,1,33,inn);bx(p,0,35,y0,y1,33,35,up);
-   const g=new THREE.Group();g.position.set(b,y0+h/2,33);g.userData.s=-1;box(b-35.8,h-.8,2,up,-(b-35)/2,0,1,g);box(b-35.8,1.2,.6,dk,-(b-35)/2,-h/2+1,2.2,g);p.add(g);doors.push(g);return}
+   const g=new THREE.Group();g.position.set(s*b,y0+h/2,33);g.userData.s=-s;box(b-35.8,h-.8,2,up,-s*(b-35)/2,0,1,g);box(b-35.8,1.2,.6,dk,-s*(b-35)/2,-h/2+1,2.2,g);p.add(g);doors.push(g);return}
+  if(k==="akses"){bx(p,1,b,10,11.5,1,58,inn);bx(p,1,b,44,45.5,1,56,st);bx(p,b-1.5,b,10,82,1,58,inn);bx(p,0,b,10,82,0,1,inn);
+   [20,42,78].forEach(u=>{cy(p,u,11.5,30,11,13,st);cy(p,u,45.5,30,9,11,wh)});bx(p,a,a+5,10,82,58,60,front);
+   const g=new THREE.Group(),w=b-a-5;g.position.set(s*b,46,58);g.userData.s=-s;box(w-.8,71.2,2,front,-s*w/2,0,1,g);box(w-.8,1.2,.6,dk,-s*w/2,35,2.2,g);p.add(g);doors.push(g);return}
   /* rangka berongga */
   bx(p,a,b,y0,y1,0,1,inn);bx(p,a,a+1.5,y0,y1,1,d-2,inn);bx(p,b-1.5,b,y0,y1,1,d-2,inn);bx(p,a,b,y0,y0+1.5,1,d-2,inn);bx(p,a,b,y1-1.5,y1,1,k==="sink"||k==="gas"?8:d-2,inn);
-  if(k==="blind"){bx(p,a,b,y0,y1,d-4,d-2,front);return}
+  if(k==="blind")return;
   if(y0>=150&&y0<200)bx(p,a+2,b-2,149,150,d-7,d-4,led);
   if(k==="sink"){cy(p,100,30,28,3,36,st);cy(p,124,12,30,10,28,dk)}
   else if(k==="gas"){cy(p,mid,12,30,15,32,M(0x5f9a62,.5));cy(p,mid,44,30,6,7,st)}
@@ -365,15 +369,15 @@ function build(c){S.remove(G);G=new THREE.Group();S.add(G);doors=[];drws=[];
  bx(A,99,101,86,112,7,9,st);bx(A,99,101,110,112,7,24,st);
  bx(B,kv-30,kv+30,86,88,10,52,dk);[kv-15,kv+15].forEach(v=>{const o=new THREE.Mesh(new THREE.TorusGeometry(8,1.4,8,20),st);o.rotation.x=Math.PI/2;o.position.set(-v,89,31);B.add(o)});
  apply()}
-function apply(){doors.forEach(g=>g.rotation.y=-g.userData.s*1.6*open);drws.forEach(g=>g.position.z=g.userData.z+28*open)}
+function apply(){doors.forEach(g=>{g.rotation.y=-g.userData.s*1.5*open;g.visible=cvw!=="polos"});drws.forEach(g=>g.position.z=g.userData.z+28*open)}
 const goal={on:false,p:new THREE.Vector3(),t:new THREE.Vector3()};let cvw="luar";
 function fit(w,h){const t=Math.tan(19*Math.PI/180);return Math.max(w*1.12/(2*t*cam.aspect),h*1.2/(2*t))}
 function view(v){cvw=v;const fw=C.furnitur?W:SW,fh=C.furnitur?H:SH,ox=RO?RM.x:0;
  const z=RO?fit(SW,SH)+RM.D-D/2:fit(W,H)+D/2;
- const V={luar:[[z*.4,SH*.7,z*.93],[-20,SH*.45,0],0],buka:[[fw*.6,fh*.75,fit(fw,fh)+D*1.5],[ox,fh*.5,0],1],detail:[[ox-fw*.45,fh*.6,Math.max(D*3.5,fh*.9)],[ox-fw*.2,fh*.42,D*.4],0]}[v];
- goal.p.set(...V[0]);goal.t.set(...V[1]);openT=V[2];goal.on=true}
+ const V={polos:[[fw*.6,fh*.75,fit(fw,fh)+D*1.5],[ox,fh*.5,0],0],luar:[[z*.4,SH*.7,z*.93],[-20,SH*.45,0],0],buka:[[fw*.6,fh*.75,fit(fw,fh)+D*1.5],[ox,fh*.5,0],1],detail:[[ox-fw*.45,fh*.6,Math.max(D*3.5,fh*.9)],[ox-fw*.2,fh*.42,D*.4],0]}[v];
+ goal.p.set(...V[0]);goal.t.set(...V[1]);openT=V[2];goal.on=true;apply()}
 ctl.addEventListener("start",()=>goal.on=false);
-const SEG=[["luar","Tertutup"],["buka","Terbuka"],["detail","Detail"]].map((a,i)=>'<button class="'+(i?"":"on")+'" data-v="'+a[0]+'">'+a[1]+'</button>').join("");["#seg","#qs"].forEach(q=>{if($(q))$(q).innerHTML=SEG});
+const SEG=[["luar","Tertutup"],["buka","Terbuka"],["polos","Tanpa pintu"],["detail","Detail"]].map((a,i)=>'<button class="'+(i?"":"on")+'" data-v="'+a[0]+'">'+a[1]+'</button>').join("");["#seg","#qs"].forEach(q=>{if($(q))$(q).innerHTML=SEG});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(!b||!(b.closest("#seg")||b.closest("#qs")))return;document.querySelectorAll("#seg [data-v],#qs [data-v]").forEach(x=>x.classList.toggle("on",x.dataset.v===b.dataset.v));view(b.dataset.v)});
 $("#reset").onclick=()=>view(cvw);
 function rs(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return false;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();return true}
