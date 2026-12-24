@@ -33,6 +33,8 @@
     - Tombol navigasi (Lihat desain 3D, Gambar kerja, dll) berupa slider
       horizontal di header bersama nama brand.
     - Saat menu desain dibuka, area 3D otomatis naik dan tidak tertutup.
+    - Latar 3D tanpa ruangan otomatis kontras dengan warna kabinet. Warna
+      dinding pada mode ruangan tetap mengikuti foto.
     - Pertahankan logo kubus.
     - SEO: isi <title>, description, Open Graph, Twitter, og:url, canonical,
       JSON-LD, <h1> dan subjudul LANGSUNG DI HTML (WhatsApp tidak
@@ -443,7 +445,10 @@ if(RO){
 }else{
  const floor=new THREE.Mesh(new THREE.PlaneGeometry(W*3,W*3),new THREE.ShadowMaterial({opacity:.18}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;S.add(floor);
 }
-function cull(){G.visible=rm!==2;if(!RO)return;const r=rm!==1;isi.forEach(m=>m.visible=r);walls.left.visible=r&&cam.position.x>-RM.W/2;walls.right.visible=r&&cam.position.x<RM.W/2;walls.back.visible=r&&cam.position.z>-D/2}
+/* latar otomatis: kabinet terang -> latar abu kebiruan, kabinet gelap -> latar terang */
+const terang=h=>(((h>>16)&255)*.299+((h>>8)&255)*.587+(h&255)*.114)/255;
+function latar(){const v=Math.max(...[act.bc,act.lc].filter(x=>x!==undefined).map(terang));S.background.set(RO&&rm!==1?0x6f6a62:v>.6?0x7f8b93:0xece8df)}
+function cull(){latar();G.visible=rm!==2;if(!RO)return;const r=rm!==1;isi.forEach(m=>m.visible=r);walls.left.visible=r&&cam.position.x>-RM.W/2;walls.right.visible=r&&cam.position.x<RM.W/2;walls.back.visible=r&&cam.position.z>-D/2}
 let G=new THREE.Group(),doors=[],drws=[],open=0,openT=0,sd=7;S.add(G);
 const rn=()=>(sd=(sd*16807)%2147483647)/2147483647;
 const WH=M(0xf7f5f0,.25),GL=new THREE.MeshStandardMaterial({color:0xcfe2ea,roughness:.05,transparent:true,opacity:.5}),RT=M(0xc7a77a,.9),SV=M(0xcfcfcf,.2,.9),BW=new THREE.MeshStandardMaterial({color:0xf7f5f0,roughness:.25,side:THREE.DoubleSide}),LN=[0xe9e2d2,0xd9cfba,0xb7c4cc,0xc9b9a0];
