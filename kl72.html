@@ -472,11 +472,11 @@ function build(c){sd=7;S.remove(G);G=new THREE.Group();S.add(G);doors=[];drws=[]
   if(k==="niche"){bx(p,a,b,y0,y0+1.8,0,60,up);bx(p,a,b,y1-1.8,y1,0,60,up);bx(p,a,a+1.8,y0,y1,0,60,up);bx(p,b-1.8,b,y0,y1,0,60,up);bx(p,a,b,y0,y1,0,1,up);return}
   if(k==="hood"){bx(p,a,b,y0,y1,0,42,st);return}
   if(k==="duct"){bx(p,a,b,y0,y1,0,24,st);return}
-  if(k==="disp"){bx(p,a,a+2,0,c.top,0,60,up);bx(p,b-2,b,0,c.top,0,60,up);bx(p,mid-16,mid+16,0,104,8,44,wh);bx(p,mid-10,mid+10,84,96,44,45,dk);return}
+  if(k==="disp"){bx(p,a,b,0,c.top,0,1,up);bx(p,a,a+2,0,c.top,0,60,up);bx(p,b-2,b,0,c.top,0,60,up);bx(p,mid-16,mid+16,0,104,8,44,wh);bx(p,mid-10,mid+10,84,96,44,45,dk);return}
   if(k==="mw"){bx(p,a,b,y0,y0+2,0,60,up);bx(p,mid-26,mid+26,y0+2,y0+32,12,50,dk);bx(p,mid-23,mid+9,y0+6,y0+28,50,50.6,GL);return}
   if(k==="shelf"){[y0,y0+34].forEach(y=>{bx(p,a,b,y,y+2.5,0,d-4,low);plates(p,a,b,y+2.5,14)});return}
-  if(k==="open"){bx(p,p===B?0:a,b,y0,y1,0,1,low);bx(p,b-2,b,y0,y1,0,35,up);[y0,185,220,y1-2].filter(y=>y===y1-2||y<y1-5).forEach(y=>{bx(p,a,b,y,y+2,1,35,low);if(y<y1-5)plates(p,a,b-4,y+2,18)});return}
-  if(k==="corner"){bx(p,0,b,y0,y0+1.5,0,33,inn);bx(p,0,b,y1-1.5,y1,0,33,inn);bx(p,0,b,y0,y1,0,1,inn);bx(p,b-1.5,b,y0,y1,1,33,inn);bx(p,0,35,y0,y1,33,35,up);
+  if(k==="open"){if(p===A)bx(p,0,1.5,y0,y1,0,35,up);bx(p,p===B?0:a,b,y0,y1,0,1,low);bx(p,b-2,b,y0,y1,0,35,up);[y0,185,220,y1-2].filter(y=>y===y1-2||y<y1-5).forEach(y=>{bx(p,a,b,y,y+2,1,35,low);if(y<y1-5)plates(p,a,b-4,y+2,18)});return}
+  if(k==="corner"){bx(p,0,1.5,y0,y1,0,35,up);bx(p,0,b,y0,y0+1.5,0,33,inn);bx(p,0,b,y1-1.5,y1,0,33,inn);bx(p,0,b,y0,y1,0,1,inn);bx(p,b-1.5,b,y0,y1,1,33,inn);bx(p,0,35,y0,y1,33,35,up);
    const g=new THREE.Group();g.position.set(s*b,y0+h/2,33);g.userData.s=-s;box(b-35.8,h-.8,2,up,-s*(b-35)/2,0,1,g);box(b-35.8,1.2,.6,dk,-s*(b-35)/2,-h/2+1,2.2,g);p.add(g);doors.push(g);return}
   if(k==="akses"){bx(p,1,b,10,11.5,1,58,inn);bx(p,1,b,44,45.5,1,56,st);bx(p,b-1.5,b,10,82,1,58,inn);bx(p,0,b,10,82,0,1,inn);
    [20,42,78].forEach(u=>{cy(p,u,11.5,30,11,13,st);cy(p,u,45.5,30,9,11,wh)});bx(p,a,a+5,10,82,58,60,front);
@@ -498,7 +498,7 @@ function build(c){sd=7;S.remove(G);G=new THREE.Group();S.add(G);doors=[];drws=[]
    box(w-.8,1.2,.6,dk,q*w/2,y0>100?-h/2+1:h/2-1.2,2.2,g);p.add(g);doors.push(g)}}));
  const[x0,x1]=l.ca;bx(A,x0,x1,0,10,0,52,dk);bx(A,x0,x1,86,150,0,1,sp);
  bx(A,x0,285,82,86,0,62,ct);bx(A,329,x1,82,86,0,62,ct);bx(A,285,329,82,86,0,14,ct);bx(A,285,329,82,86,48,62,ct);
- if(l.cb){const[u,v]=l.cb;bx(B,u,v,0,10,0,52,dk);bx(B,u,v,82,86,0,62,ct);bx(B,u,v,86,150,0,1,sp)}
+ if(l.cb){const[u,v]=l.cb;bx(B,u,v,0,10,0,52,dk);bx(B,u,v,82,86,0,62,ct);}if(c.lay==="L")bx(B,0,c.disp?60:116,86,150,0,1,sp);
  bx(A,285,329,66,67,14,48,st);bx(A,285,286,67,85,14,48,st);bx(A,328,329,67,85,14,48,st);bx(A,286,328,67,85,14,15,st);bx(A,286,328,67,85,47,48,st);
  bx(A,306,308,86,112,7,9,st);bx(A,306,308,110,112,7,24,st);
  bx(A,l.sx-30,l.sx+30,86,88,10,52,dk);[-15,15].forEach(v=>{const o=new THREE.Mesh(new THREE.TorusGeometry(8,1.4,8,20),st);o.rotation.x=Math.PI/2;o.position.set(l.sx+v,89,31);A.add(o)});
