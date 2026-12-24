@@ -28,6 +28,11 @@
       dan side() jika gambar kerja diminta.
     - Tombol tidak boleh menutupi model. Responsif di semua layar.
       1 jari = putar, 2 jari = geser dan zoom.
+    - Pilihan desain dan tampilan: dropdown di bar melayang bawah (menu buka
+      ke atas, ada tombol sebelumnya/berikutnya). Logo kubus di atas bar.
+    - Tombol navigasi (Lihat desain 3D, Gambar kerja, dll) berupa slider
+      horizontal di header bersama nama brand.
+    - Saat menu desain dibuka, area 3D otomatis naik dan tidak tertutup.
     - Pertahankan logo kubus.
     - SEO: isi <title>, description, Open Graph, Twitter, og:url, canonical,
       JSON-LD, <h1> dan subjudul LANGSUNG DI HTML (WhatsApp tidak
@@ -152,27 +157,37 @@ footer{padding:26px 0;border-top:1px solid var(--ln);color:var(--mut);font-size:
 .viewer.solo{grid-template-columns:minmax(0,1fr)}
 @media(max-width:860px){.qd button,.seg button,.tools button{min-height:40px}}
 @media(max-height:500px){.dock{position:static}.stage{height:78svh}body{padding-bottom:70px}}
+#bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(8px + env(safe-area-inset-bottom,0px));width:min(560px,calc(100% - 16px));z-index:100;display:flex;gap:6px;padding:6px;background:var(--card);border:1px solid var(--ln);border-radius:18px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+#bar>button{min-height:44px;border:1px solid var(--ln);background:transparent;border-radius:12px;color:var(--ink);padding:0 12px;white-space:nowrap}
+#bar #prev,#bar #next{flex:0 0 40px;padding:0}#bar #bd{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}#bar #bv{flex:0 0 auto;margin-left:auto}
+#bar>button[aria-expanded="true"]{background:var(--gold);border-color:var(--gold);color:#fff}
+.menu{display:none;position:absolute;left:0;right:0;bottom:calc(100% + 8px);max-height:40vh;max-height:40svh;overflow-y:auto;padding:6px;background:var(--card);border:1px solid var(--ln);border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.menu.on{display:block}#mv{left:auto;width:200px}
+.menu .dl{max-height:none;overflow:visible}.vl{display:flex;flex-direction:column;gap:4px}
+.vl button{min-height:44px;text-align:left;padding:0 12px;border:0;border-radius:10px;background:transparent;color:var(--ink)}.vl button.on{background:var(--gold);color:#fff}
+:root{--ff-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+#viewer{scroll-margin-top:60px}.stage{height:clamp(240px,calc(100svh - 250px),620px)!important}
+@media(max-height:500px){.stage{height:calc(100svh - 140px)!important;min-height:200px}}
+.nav .wrap{justify-content:flex-start}.brand{flex:none}
+.nav nav,.nav nav.links{display:flex;flex:1;min-width:0;gap:8px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity}.nav nav::-webkit-scrollbar{display:none}
+.nav nav a{flex:none;scroll-snap-align:start;display:inline-flex;align-items:center;min-height:38px;padding:0 14px;border:1px solid var(--ln);border-radius:999px;color:var(--ink);font-size:13px;white-space:nowrap;text-decoration:none}
+.nav nav a.on,.nav nav a.cta{background:var(--gold);border-color:var(--gold);color:#fff}
+body.mopen #ff-widget{visibility:hidden}
+#viewer{scroll-margin-top:60px}
+@media(max-height:500px){body.mopen #md{position:fixed;left:auto;right:8px;top:68px;bottom:calc(76px + env(safe-area-inset-bottom,0px));width:260px;max-height:none}body.mopen #bar{transform:none;left:auto;right:8px}body.mopen .stage{width:calc(100% - 268px)}}
 </style></head><body>
 
 <header class="nav"><div class="wrap"><div class="brand" id="brand"></div>
-<nav aria-label="Navigasi utama"><a href="#viewer">3D</a><a href="#gambar">Gambar Kerja</a><a href="#galeri">Galeri</a><a href="#spek">Spesifikasi</a></nav>
-<a class="btn cta" href="#">Konsultasi</a></div></header>
+<nav aria-label="Navigasi utama"><a href="#viewer">Lihat desain 3D</a><a href="#gambar">Gambar kerja</a><a href="#galeri">Galeri</a><a href="#spek">Spesifikasi</a><a class="cta" href="#">Konsultasi</a></nav></div></header>
 
 <main class="wrap">
 <div class="hero"><h1 id="ht">Kitchen Set Letter L</h1><p id="hs">7 desain full plafon dan 5 desain tidak full plafon (kabinet atas 220 cm; di atas kulkas bervariasi). Sisi sink 383 cm, sisi kompor 214 cm, plafon 285 cm.</p><div class="chips" id="chips"></div>
-<div class="acts"><a class="btn" href="#viewer">Lihat desain 3D</a><a class="btn o" href="#gambar">Gambar kerja</a></div></div>
+</div>
 
 <section id="viewer"><h2>Visualisasi 3D</h2><p class="sub">1 jari memutar, 2 jari menggeser dan zoom.</p>
-<div class="viewer"><div class="dock"><div class="stage" id="stage"><canvas id="c" aria-label="Model 3D"></canvas><div id="err" role="alert"></div></div>
-<div class="qb">
- <div class="slider-meta"><span>Geser slider untuk pilih opsi desain</span><b id="qd-count"></b></div>
- <div class="qd-wrap"><div class="qd" id="qd" role="tablist" aria-label="Slider pilihan desain 3D"></div></div>
- <div class="seg" id="qs" aria-label="Mode tampilan 3D"></div>
-</div>
+<div class="viewer solo"><div class="dock"><div class="stage" id="stage"><canvas id="c" aria-label="Model 3D"></canvas><div id="err" role="alert"></div></div>
 <div class="tools"><button type="button" id="reset">Reset tampilan</button></div><p class="hint">Putar: drag · Zoom: scroll · Geser: klik kanan</p></div>
-<aside class="card side"><div class="dsk"><p class="lbl">Pilih desain (slider / opsi)</p><div class="dl" id="dl"></div></div>
-<div class="dsk"><p class="lbl">Tampilan</p><div class="seg" id="seg"></div></div>
-<div class="dims" id="dims"></div></aside></div></section>
+<div class="dims" id="dims"></div></div></section>
 
 <section id="gambar"><h2>Gambar Kerja 2D</h2><p class="sub">Dibuat otomatis dari ukuran dan desain terpilih. Klik gambar untuk memperbesar.</p>
 <div class="g2" id="dr"></div><div class="g2" id="dr2" style="margin-top:16px"></div></section>
@@ -185,6 +200,9 @@ footer{padding:26px 0;border-top:1px solid var(--ln);color:var(--mut);font-size:
 </main>
 <footer><div class="wrap"><span id="ft"></span> &nbsp;·&nbsp; <a class="cta" href="#" style="color:var(--gold)">Hubungi kami</a></div></footer>
 <div id="lb"></div>
+<div id="bar"><div class="menu" id="md"><div class="dl" id="dl"></div></div><div class="menu" id="mv"><div class="vl" id="qs"></div></div>
+<button type="button" id="prev" aria-label="Desain sebelumnya">‹</button><button type="button" id="bd" aria-haspopup="true" aria-expanded="false"></button><button type="button" id="next" aria-label="Desain berikutnya">›</button><button type="button" id="bv" aria-haspopup="true" aria-expanded="false">Tertutup ▴</button></div>
+
 
 <div id="ff-widget"><div id="ff-cube-logo" aria-label="Logo Kubus Fokus Furniture"></div>
 <button type="button" id="ff-ig-badge" aria-label="Instagram"><span class="ff-ig-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4.2"></circle><circle cx="17.3" cy="6.7" r="1" fill="#fff" stroke="none"></circle></svg></span><span class="ff-ig-meta"><span class="ff-ig-handle" id="ig-h">fokusfurniture</span><span class="ff-ig-sub">Instagram</span></span></button></div>
@@ -324,17 +342,33 @@ function denah(c){const l=layout(c),o=40;let s=ln(o,o,o+383,o,"#222",4)+ln(o,o,o
 function drawings(){if(!show.gambar)return;const d=C.designs[cur];$("#dr").innerHTML=[denah(d),wallSvg(d,"A"),wallSvg(d,"B"),wallSvg(d,"A",1),wallSvg(d,"B",1)].map(v=>'<figure class="card fig">'+v+'<figcaption>'+d.n+'</figcaption></figure>').join("")}
 
 $("#dl").innerHTML=C.designs.map((d,i)=>'<button data-i="'+i+'"><i class="sw" style="background:#'+d.hd.toString(16).padStart(6,"0")+'"></i><span><b>'+(i+1)+'. '+esc(d.n)+'</b><small>'+esc(d.d)+'</small></span></button>').join("");
-$("#qd").innerHTML=C.designs.map((d,i)=>'<button role="tab" aria-selected="false" data-i="'+i+'">'+(i+1)+'. '+esc(d.n)+'</button>').join("");
-document.addEventListener("click",e=>{const b=e.target.closest("[data-i]");if(b&&(b.closest("#dl")||b.closest("#qd")))pick(+b.dataset.i)});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-i]");if(b&&(b.closest("#dl")))pick(+b.dataset.i)});
 function pick(i){cur=i;const th=$("#dh");if(th)th.textContent=C.designs[i].top+" cm";if(api3d)api3d.build(C.designs[i]);
- document.querySelectorAll("#dl [data-i],#qd [data-i]").forEach(b=>{const on=+b.dataset.i===i;b.classList.toggle("on",on);if(b.getAttribute("role")==="tab")b.setAttribute("aria-selected",on)});
- const qc=$("#qd-count");if(qc)qc.textContent=(i+1)+" / "+C.designs.length+" opsi";
- const activeQd=$('#qd [data-i="'+i+'"]');if(activeQd)activeQd.scrollIntoView({behavior:"smooth",inline:"nearest",block:"nearest"});
+ document.querySelectorAll("#dl [data-i]").forEach(b=>{const on=+b.dataset.i===i;b.classList.toggle("on",on);if(b.getAttribute("role")==="tab")b.setAttribute("aria-selected",on)});
+ const bd=$("#bd");if(bd)bd.textContent=(i+1)+"/"+C.designs.length+" · "+C.designs[i].n+" ▴";
  drawings()}
-if(C.designs.length<2||!C.furnitur){document.querySelectorAll("#dl,#qd,.slider-meta,.qd-wrap").forEach(x=>(x.closest(".dsk")||x).remove())}
-if(!C.furnitur){document.querySelectorAll("#seg,#qs").forEach(x=>(x.closest(".dsk")||x).remove())}
+/* ---------- bar dropdown bawah ---------- */
+function menu(id){[["#md","#bd"],["#mv","#bv"]].forEach(([m,b])=>{const M=$(m);if(!M)return;const on=m===id&&!M.classList.contains("on");M.classList.toggle("on",on);$(b).setAttribute("aria-expanded",on)});fitMenu()}
+/* menu desain terbuka: area 3D naik ke bawah header dan mengecil agar tidak tertutup */
+function fitMenu(){const M=$("#md"),st=$("#stage"),open=!!M&&M.classList.contains("on"),was=document.body.classList.contains("mopen");
+ if(!open&&!was)return;document.body.classList.toggle("mopen",open);
+ if(!open){st.style.removeProperty("height");st.style.removeProperty("min-height");M.style.removeProperty("max-height");document.body.style.removeProperty("padding-bottom");return}
+ const top=$(".nav").offsetHeight+8,space=$("#bar").getBoundingClientRect().top-top-16,side=innerHeight<=500;
+ const h=Math.round(side?space:Math.max(180,space*.55));
+ st.style.setProperty("height",h+"px","important");st.style.setProperty("min-height","0","important");
+ if(!side)M.style.maxHeight=(space-h)+"px";
+ document.body.style.paddingBottom=innerHeight+"px";
+ scrollTo({top:scrollY+st.getBoundingClientRect().top-top,behavior:"smooth"})}
+addEventListener("resize",()=>{if(document.body.classList.contains("mopen"))menu()});
+document.addEventListener("click",e=>{if(e.target.closest("#bd"))return menu("#md");if(e.target.closest("#bv"))return menu("#mv");
+ const s=e.target.closest("#prev,#next"),v=e.target.closest("#qs [data-v]");
+ if(s){const n=C.designs.length;pick((cur+(s.id==="next"?1:n-1))%n)}
+ if(v)$("#bv").textContent=v.textContent+" ▴";
+ if(v||e.target.closest("#dl [data-i]")||!e.target.closest("#bar"))menu()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")menu()});
+if(C.designs.length<2||!C.furnitur){["#md","#prev","#bd","#next"].forEach(q=>$(q).remove())}
+if(!C.furnitur){$("#bar").remove()}
 pick(0);
-if(!document.querySelector(".side .dsk")){$(".side").remove();$(".viewer").classList.add("solo")}
 function fail(t){const e=$("#err");e.textContent=t;e.style.display="flex"}
 function init3D(){
 const stage=$("#stage"),cv=$("#c"),R=new THREE.WebGLRenderer({canvas:cv,antialias:true});
@@ -506,9 +540,18 @@ requestAnimationFrame(frame);
   try{initLogo()}catch(e){console.error(e)}
  }).catch(()=>fail("Gagal memuat mesin 3D. Periksa koneksi internet lalu muat ulang."));
  const w=document.getElementById("ff-widget");
- function dodge(){const s=parseFloat(getComputedStyle(w).height)||56,x=innerWidth-16-s,y=innerHeight-16-s;
-  w.classList.toggle("away",[...document.querySelectorAll(".stage,.qb,.tools,.side")].some(el=>{const r=el.getBoundingClientRect();return r.width&&r.right>x&&r.bottom>y&&r.top<y+s&&r.left<x+s}))}
+ function dodge(){const s=parseFloat(getComputedStyle(w).height)||56,x=innerWidth-16-s,y=innerHeight-76-s;
+  w.classList.toggle("away",[...document.querySelectorAll(".stage,.tools")].some(el=>{const r=el.getBoundingClientRect();return r.width&&r.right>x&&r.bottom>y&&r.top<y+s&&r.left<x+s}))}
  addEventListener("scroll",dodge,{passive:true});addEventListener("resize",dodge);dodge();
 })();
+</script>
+<script>
+/* tombol header aktif mengikuti bagian yang dilihat */
+(function(){const nav=document.querySelector(".nav nav"),L=[...nav.querySelectorAll('a[href^="#"]')].filter(a=>a.getAttribute("href").length>1&&document.querySelector(a.getAttribute("href")));
+let lock=0,cur=null;function set(a){if(a===cur)return;cur=a;L.forEach(x=>x.classList.toggle("on",x===a));if(a)nav.scrollTo({left:a.offsetLeft-nav.offsetLeft-8,behavior:"smooth"})}
+function spy(){if(Date.now()<lock){lock=Date.now()+150;return}let on=L[0];L.forEach(a=>{if(document.querySelector(a.getAttribute("href")).getBoundingClientRect().top<innerHeight*.45)on=a});
+ if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)on=L[L.length-1];set(on)}
+nav.addEventListener("click",e=>{const a=e.target.closest("a");if(L.includes(a)){lock=Date.now()+300;set(a)}});
+addEventListener("scroll",spy,{passive:true});spy()})();
 </script>
 </body></html>
