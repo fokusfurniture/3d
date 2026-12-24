@@ -312,12 +312,12 @@ function layout(c){const A=[],B=[],I=c.lay==="I",t=220;
  let sx,ca,cb=null,x;
  if(I){fr(A,0,98);if(c.disp){dp(A,98,158);x=158}else{m(A,98,163,10,82,"drawer");up(A,98,163);x=98}
   if(c.disp)m(A,158,163,10,82,"blind");sx=198;m(A,163,233,10,82,"gas");m(A,233,267,10,82,"drawer");ca=[x,383]}
- else{sx=100;ca=[0,383];m(A,0,65,10,82,"blind");m(A,65,135,10,82,"gas");m(A,135,201,10,82,L("k"));m(A,201,267,10,82,L("s"));
+ else{sx=135;ca=[0,383];m(A,0,65,10,82,"blind");m(A,65,100,10,82,"door");up(A,65,100);m(A,100,170,10,82,"gas");m(A,170,218,10,82,L("k"));m(A,218,267,10,82,L("s"));
   if(c.corner)m(A,0,65,150,t,"open");else up(A,0,65,"corner");
   fr(B,116,214);if(c.disp){up(B,35,60);dp(B,60,116)}else{m(B,60,116,10,82,"drawer");up(B,35,116);cb=[62,116]}}
  m(A,267,347,10,82,"sink");m(A,347,383,10,82,"door");
  m(A,sx-30,sx+30,155,165,"hood");m(A,sx-35,sx+35,165,t,"door");if(I&&c.disp)up(A,158,163,"blind");
- if(c.oneA&&!I){m(A,135,267,150,t,"shelf")}else{up(A,I?233:135,267)}
+ if(c.oneA&&!I){m(A,170,267,150,t,"shelf")}else{up(A,I?233:170,267)}
  up(A,267,347,"glass");up(A,347,383);
  return{A,B,sx,ca,cb}}
 function wallSvg(c,w,open){const l=layout(c),len=w==="A"?383:214,ox=50,oy=24,X=u=>ox+(w==="A"?u:len-u),Y=y=>oy+285-y;
