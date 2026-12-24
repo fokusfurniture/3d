@@ -35,6 +35,7 @@
     - Saat menu desain dibuka, area 3D otomatis naik dan tidak tertutup.
     - Latar 3D tanpa ruangan otomatis kontras dengan warna kabinet. Warna
       dinding pada mode ruangan tetap mengikuti foto.
+    - Dropdown yang bisa digeser wajib diberi penanda "masih ada pilihan".
     - Pertahankan logo kubus.
     - SEO: isi <title>, description, Open Graph, Twitter, og:url, canonical,
       JSON-LD, <h1> dan subjudul LANGSUNG DI HTML (WhatsApp tidak
@@ -186,6 +187,7 @@ body.mopen #ff-widget{visibility:hidden}
 .stage{height:clamp(240px,calc(100svh - 300px),620px)!important}
 @media(max-height:500px){#bar{flex-direction:row;width:min(820px,calc(100% - 16px))}#bar .row{flex:1;min-width:0}:root{--ff-bottom:calc(76px + env(safe-area-inset-bottom,0px))}body{padding-bottom:90px}.stage{height:calc(100svh - 140px)!important}#bar #bv{padding:0 6px}}
 .mh{margin:8px 12px 2px;font-size:12px;color:var(--mut)}
+.menu.more::after{content:"▾ Geser, masih ada pilihan lain";position:sticky;bottom:-6px;display:block;height:52px;margin:-52px -6px -6px;padding-top:24px;text-align:center;font-size:13px;font-weight:600;color:var(--ink);background:linear-gradient(transparent,var(--card) 55%);pointer-events:none}
 </style></head><body>
 
 <header class="nav"><div class="wrap"><div class="brand" id="brand"></div>
@@ -604,5 +606,10 @@ function spy(){if(Date.now()<lock){lock=Date.now()+150;return}let on=L[0];L.forE
  if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)on=L[L.length-1];set(on)}
 nav.addEventListener("click",e=>{const a=e.target.closest("a");if(L.includes(a)){lock=Date.now()+300;set(a)}});
 addEventListener("scroll",spy,{passive:true});spy()})();
+</script>
+<script>
+/* penanda dropdown masih bisa digeser */
+document.querySelectorAll(".menu").forEach(m=>{const cek=()=>{const on=m.scrollHeight-m.clientHeight-m.scrollTop>8;if(on!==m.classList.contains("more"))m.classList.toggle("more",on)};
+ m.addEventListener("scroll",cek,{passive:true});new ResizeObserver(cek).observe(m);new MutationObserver(cek).observe(m,{subtree:true,childList:true,attributes:true})});
 </script>
 </body></html>
