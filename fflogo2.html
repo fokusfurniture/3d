@@ -12,29 +12,31 @@
   box-sizing:border-box;
   padding-top:env(safe-area-inset-top,0px);
   padding-bottom:env(safe-area-inset-bottom,0px);
-  --bg:#d9d8d6;--bg2:#efeeec;--ink:#141414;--muted:#6b6a67;--shadow:rgba(0,0,0,.28);
-  --panel:rgba(255,255,255,.72);--border:rgba(20,20,20,.18);
+  --bg:#ffffff;
+  --bg2:#f3f2ef;
+  --ink:#141414;
+  --muted:#6b6a67;
+  --shadow:rgba(0,0,0,.24);
+  --panel:rgba(255,255,255,.82);
+  --border:rgba(20,20,20,.16);
   --brand-font:"Montserrat","Helvetica Neue",Helvetica,Arial,sans-serif;
   --brand-weight:700;
   --sub-weight:400;
   --brand-track:.32em;
   --sub-track:.52em;
+  --accent:#141414;
+  --accent-ink:#ffffff;
 }
 html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
 body{
   margin:0;min-height:100%;
-  background:radial-gradient(ellipse at 50% 35%,var(--bg2),var(--bg) 70%);
+  background:var(--bg);
   color:var(--ink);
   font-family:"Plus Jakarta Sans","Helvetica Neue",Helvetica,Arial,sans-serif;
   overflow-x:hidden;
-  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
-  padding:14px 10px 28px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:14px 10px 26px;
   transition:background .35s,color .35s;
-}
-body.bg-white{
-  background:#ffffff !important;
-  color:#141414;--muted:#6b6a67;--ink:#141414;
-  --panel:rgba(244,244,244,.9);--border:rgba(20,20,20,.16);
 }
 body.bg-transparent{
   background-color:#e5e5e5;
@@ -45,25 +47,20 @@ body.bg-transparent{
     linear-gradient(-45deg,transparent 75%,#cfcfcf 75%);
   background-size:22px 22px;
   background-position:0 0,0 11px,11px -11px,-11px 0;
-  color:#141414;--muted:#555555;--ink:#141414;
-  --panel:rgba(255,255,255,.86);--border:rgba(20,20,20,.22);
-}
-body.neon{
-  background:radial-gradient(ellipse at 50% 40%,#12182a,#05060b 75%) !important;
-  color:#e8f4ff;--muted:#7f93b3;--ink:#e8f4ff;
-  --panel:rgba(18,24,42,.72);--border:rgba(127,147,179,.32);
 }
 
-/* Area Pratinjau Persegi (1:1 sama seperti hasil export HD) */
+/* Pratinjau Persegi 1:1 */
 #preview-wrap{
   position:relative;
-  width:min(90vw,420px);
+  width:min(90vw,410px);
   aspect-ratio:1/1;
   display:flex;flex-direction:column;align-items:center;justify-content:center;
   border:1px dashed var(--border);
-  border-radius:8px;
+  border-radius:10px;
   overflow:hidden;
+  background:var(--bg);
 }
+body.bg-transparent #preview-wrap{background:transparent}
 #stage{
   position:relative;
   width:100%;height:78%;
@@ -81,12 +78,10 @@ body.neon #floor, body.bg-transparent #floor{opacity:0!important}
 
 .brand{
   position:absolute;
-  bottom:8.5%;
-  left:0;right:0;
-  text-align:center;
-  pointer-events:none;
+  bottom:8.5%;left:0;right:0;
+  text-align:center;pointer-events:none;
   font-family:var(--brand-font);
-  transition:opacity .25s ease;
+  transition:opacity .25s ease,color .25s ease;
 }
 .brand.hidden{opacity:0}
 .brand b{
@@ -107,56 +102,67 @@ body.neon #floor, body.bg-transparent #floor{opacity:0!important}
   padding-left:var(--sub-track);
 }
 
-/* Panel Kontrol */
+/* Panel Kontrol Ringkas */
 .controls{
-  width:min(94vw,560px);
+  width:min(94vw,580px);
   margin-top:12px;
   display:flex;flex-direction:column;gap:8px;
 }
-.bar{
-  display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;
+.scroll-row{
+  display:flex;align-items:center;gap:6px;
+  overflow-x:auto;scrollbar-width:thin;
   padding:8px 10px;
   background:var(--panel);
   border:1px solid var(--border);
-  border-radius:6px;
+  border-radius:8px;
+  backdrop-filter:blur(8px);
+  -webkit-overflow-scrolling:touch;
+}
+.scroll-row::-webkit-scrollbar{height:5px}
+.scroll-row::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px}
+
+.select-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(125px,1fr));
+  gap:8px;
+  padding:9px 10px;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:8px;
   backdrop-filter:blur(8px);
 }
-.lbl{
-  font-size:11px;color:var(--muted);font-weight:700;
-  letter-spacing:.04em;text-transform:uppercase;margin-right:2px;
+.field{display:flex;flex-direction:column;gap:3px}
+.field label{font-size:10.5px;font-weight:700;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+select{
+  font:inherit;font-size:12.5px;color:var(--ink);
+  background:var(--bg);border:1.2px solid var(--border);
+  border-radius:5px;padding:6px 8px;min-height:34px;cursor:pointer;
 }
+body.bg-transparent select{background:#ffffff;color:#141414}
+
 button{
   font:inherit;font-size:12.5px;color:var(--ink);
-  background:transparent;border:1.3px solid var(--muted);
-  padding:6px 11px;border-radius:3px;cursor:pointer;min-height:34px;
+  background:transparent;border:1.2px solid var(--border);
+  padding:6px 12px;border-radius:5px;cursor:pointer;min-height:34px;
+  white-space:nowrap;flex-shrink:0;
   transition:all .15s ease;
 }
 button[aria-pressed="true"]{
-  background:var(--ink);color:#fff;border-color:var(--ink);
+  background:var(--accent);color:var(--accent-ink);border-color:var(--accent);
 }
-body.neon button[aria-pressed="true"]{
-  background:#e8f4ff;color:#05060b;border-color:#e8f4ff;
-}
-#pauseBtn{
-  font-weight:700;min-width:92px;
-  border-color:var(--ink);
-}
-#pauseBtn[aria-pressed="true"]{
-  background:#d9381e;border-color:#d9381e;color:#fff;
-}
+#pauseBtn{font-weight:700;border-color:var(--ink)}
+#pauseBtn[aria-pressed="true"]{background:#d9381e;border-color:#d9381e;color:#fff}
+.rnd-btn{font-weight:600}
 .dl-btn{
-  background:var(--ink) !important;
-  color:#fff !important;
-  border-color:var(--ink) !important;
-  font-weight:700 !important;
-  padding:6px 14px !important;
+  background:var(--accent);color:var(--accent-ink);
+  border-color:var(--accent);font-weight:700;padding:6px 14px;
 }
-body.neon .dl-btn{background:#38d6ff !important;color:#05060b !important;border-color:#38d6ff !important}
 .dl-btn:disabled{opacity:.5;cursor:wait}
-#status{font-size:12px;color:var(--muted);min-height:16px;text-align:center;margin-top:2px}
+.divider{width:1px;height:22px;background:var(--border);flex-shrink:0;margin:0 2px}
+#status{font-size:12px;color:var(--muted);min-height:16px;text-align:center}
 </style>
 </head>
-<body class="bg-white">
+<body>
 
 <div id="preview-wrap">
   <div id="stage"><div id="floor"></div></div>
@@ -164,45 +170,73 @@ body.neon .dl-btn{background:#38d6ff !important;color:#05060b !important;border-
 </div>
 
 <div class="controls">
-  <!-- Baris 1: Gaya Animasi + Tombol Pause -->
-  <div class="bar" id="tabs" aria-label="Gaya animasi">
+  <!-- Baris 1: Animasi + Pause + Random Tema (scroll horizontal di layar kecil) -->
+  <div class="scroll-row" id="tabs" aria-label="Gaya animasi dan aksi cepat">
     <button type="button" data-m="spin" aria-pressed="true">Putar</button>
     <button type="button" data-m="layer" aria-pressed="false">Lapisan</button>
     <button type="button" data-m="cube" aria-pressed="false">Kubus</button>
     <button type="button" data-m="coin" aria-pressed="false">Koin</button>
     <button type="button" data-m="neon" aria-pressed="false">Neon</button>
+    <span class="divider"></span>
     <button type="button" id="pauseBtn" aria-pressed="false">⏸ Pause</button>
+    <button type="button" class="rnd-btn" id="rndThemeBtn">🎲 Random Tema</button>
   </div>
 
-  <!-- Baris 2: Variasi Gaya Teks -->
-  <div class="bar" id="fontOpts" aria-label="Variasi gaya teks">
-    <span class="lbl">Gaya Teks:</span>
-    <button type="button" data-f="modern" aria-pressed="true">Modern</button>
-    <button type="button" data-f="elegant" aria-pressed="false">Elegan</button>
-    <button type="button" data-f="minimal" aria-pressed="false">Minimalis</button>
-    <button type="button" data-f="bold" aria-pressed="false">Tegas</button>
-    <button type="button" data-f="none" aria-pressed="false">Tanpa Teks</button>
-  </div>
-
-  <!-- Baris 3: Variasi Ketebalan Teks -->
-  <div class="bar" id="weightOpts" aria-label="Ketebalan teks">
-    <span class="lbl">Tebal/Tipis:</span>
-    <button type="button" data-w="200" aria-pressed="false">Tipis</button>
-    <button type="button" data-w="400" aria-pressed="false">Normal</button>
-    <button type="button" data-w="500" aria-pressed="false">Sedang</button>
-    <button type="button" data-w="700" aria-pressed="true">Tebal</button>
-    <button type="button" data-w="900" aria-pressed="false">Ekstra</button>
-  </div>
-
-  <!-- Baris 4: Background + Download HD -->
-  <div class="bar" aria-label="Pengaturan unduhan HD">
-    <span class="lbl">BG:</span>
-    <div id="bgOpts" style="display:flex;gap:6px">
-      <button type="button" data-bg="white" aria-pressed="true">Putih</button>
-      <button type="button" data-bg="transparent" aria-pressed="false">Transparan</button>
+  <!-- Baris 2: Dropdown Gaya Teks, Ketebalan, Background, Ukuran HD -->
+  <div class="select-grid">
+    <div class="field">
+      <label for="fontSelect">Gaya Teks</label>
+      <select id="fontSelect">
+        <option value="modern" selected>Modern</option>
+        <option value="elegant">Elegan</option>
+        <option value="minimal">Minimalis</option>
+        <option value="bold">Tegas</option>
+        <option value="none">Tanpa Teks</option>
+      </select>
     </div>
-    <span class="lbl" style="margin-left:8px">HD 4000px:</span>
-    <button type="button" class="dl-btn" data-fmt="png">PNG</button>
+
+    <div class="field">
+      <label for="weightSelect">Tebal / Tipis</label>
+      <select id="weightSelect">
+        <option value="200">Tipis (200)</option>
+        <option value="400">Normal (400)</option>
+        <option value="500">Sedang (500)</option>
+        <option value="700" selected>Tebal (700)</option>
+        <option value="900">Ekstra (900)</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="bgSelect">Background</label>
+      <select id="bgSelect">
+        <option value="white" selected>Putih</option>
+        <option value="transparent">Transparan</option>
+        <option value="cream">Krem Hangat</option>
+        <option value="sand">Pasir Minimalis</option>
+        <option value="sage">Sage Soft</option>
+        <option value="slate">Slate Gelap</option>
+        <option value="obsidian">Obsidian</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="sizeSelect">Ukuran HD</label>
+      <select id="sizeSelect">
+        <option value="2048">2048 px (Lebih Kecil)</option>
+        <option value="3000">3000 px</option>
+        <option value="4000" selected>4000 px (Standar HD)</option>
+        <option value="6000">6000 px (Lebih Besar)</option>
+        <option value="8000">8000 px (Ultra Big)</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Baris 3: Random Warna + Download HD -->
+  <div class="scroll-row" aria-label="Random warna dan ekspor">
+    <button type="button" class="rnd-btn" id="rndTextColorBtn">🎨 Random Warna Teks</button>
+    <button type="button" class="rnd-btn" id="rndBgBtn">🖼️ Random BG</button>
+    <span class="divider"></span>
+    <button type="button" class="dl-btn" data-fmt="png">Download PNG</button>
     <button type="button" class="dl-btn" data-fmt="jpg">JPG</button>
     <button type="button" class="dl-btn" data-fmt="pdf">PDF</button>
   </div>
@@ -217,6 +251,10 @@ body.neon .dl-btn{background:#38d6ff !important;color:#05060b !important;border-
       floorEl = document.getElementById('floor'),
       brandEl = document.getElementById('brandEl'),
       pauseBtn = document.getElementById('pauseBtn'),
+      fontSelect = document.getElementById('fontSelect'),
+      weightSelect = document.getElementById('weightSelect'),
+      bgSelect = document.getElementById('bgSelect'),
+      sizeSelect = document.getElementById('sizeSelect'),
       statusEl = document.getElementById('status');
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -287,7 +325,7 @@ body.neon .dl-btn{background:#38d6ff !important;color:#05060b !important;border-
   var world = new THREE.Group(); world.add(flat, cube, neon); scene.add(world);
   var groups = {spin:flat, layer:flat, coin:flat, cube:cube, neon:neon};
 
-  // Interaksi sentuh/mouse
+  // Interaksi
   var tx=0, ty=0, cx=0, cy=0, drag=false, lx=0, ly=0, dYaw=0, dPitch=0;
   stage.addEventListener('pointermove', function(e){
     var b = stage.getBoundingClientRect();
@@ -315,7 +353,7 @@ body.neon .dl-btn{background:#38d6ff !important;color:#05060b !important;border-
   function eo(t){ return 1 - Math.pow(1-t, 4); }
   function eio(t){ return t<.5 ? 4*t*t*t : 1 - Math.pow(-2*t+2, 3)/2; }
 
-  // ===== KONFIGURASI GAYA TEKS & KETEBALAN =====
+  // ===== KONFIGURASI GAYA, WARNA & KONTRAS =====
   var fontStyles = {
     modern:  { family: '"Montserrat", sans-serif',     track: 0.32, subTrack: 0.52, mainScale: 1.0,  subScale: 0.42 },
     elegant: { family: '"Cormorant Garamond", serif',  track: 0.24, subTrack: 0.46, mainScale: 1.18, subScale: 0.44 },
@@ -324,13 +362,56 @@ body.neon .dl-btn{background:#38d6ff !important;color:#05060b !important;border-
     none:    { family: '"Montserrat", sans-serif',     track: 0.32, subTrack: 0.52, mainScale: 1.0,  subScale: 0.42 }
   };
 
+  var bgPresets = {
+    white:       { hex: '#ffffff', dark: false, trans: false },
+    transparent: { hex: '#ffffff', dark: false, trans: true  },
+    cream:       { hex: '#f6f1e7', dark: false, trans: false },
+    sand:        { hex: '#e8e2d8', dark: false, trans: false },
+    sage:        { hex: '#e4ebe5', dark: false, trans: false },
+    slate:       { hex: '#1e242b', dark: true,  trans: false },
+    obsidian:    { hex: '#0b0d12', dark: true,  trans: false }
+  };
+
+  var darkTextPalette = ['#141414', '#2b2118', '#1b2b34', '#243026', '#3a2323', '#1f2440'];
+  var lightTextPalette = ['#f5f4f0', '#e8f4ff', '#f3e5c8', '#d7ece2', '#ffd9f2', '#dce4ff'];
+
   var mode = 'spin',
-      bgMode = 'white',
+      bgKey = 'white',
       fontKey = 'modern',
       fontWeight = 700,
+      textColor = '#141414',
+      subColor = '#6b6a67',
       paused = false,
       elapsed = 0,
       lastNow = performance.now();
+
+  function pick(arr){ return arr[Math.floor(Math.random() * arr.length)]; }
+
+  function applyPalette(){
+    var bg = bgPresets[bgKey];
+    var isNeon = (mode === 'neon');
+    var root = document.documentElement.style;
+
+    document.body.classList.toggle('neon', isNeon);
+    document.body.classList.toggle('bg-transparent', !isNeon && bg.trans);
+
+    if(isNeon){
+      root.setProperty('--bg', '#05060b');
+      root.setProperty('--panel', 'rgba(18,24,42,.75)');
+      root.setProperty('--border', 'rgba(127,147,179,.32)');
+      root.setProperty('--accent', '#38d6ff');
+      root.setProperty('--accent-ink', '#05060b');
+    } else {
+      root.setProperty('--bg', bg.hex);
+      root.setProperty('--panel', bg.dark ? 'rgba(28,32,38,.78)' : 'rgba(255,255,255,.84)');
+      root.setProperty('--border', bg.dark ? 'rgba(255,255,255,.2)' : 'rgba(20,20,20,.16)');
+      root.setProperty('--accent', bg.dark ? '#f3f2ef' : '#141414');
+      root.setProperty('--accent-ink', bg.dark ? '#141414' : '#ffffff');
+    }
+
+    root.setProperty('--ink', textColor);
+    root.setProperty('--muted', subColor);
+  }
 
   function applyTypography(){
     var st = fontStyles[fontKey];
@@ -343,12 +424,82 @@ body.neon .dl-btn{background:#38d6ff !important;color:#05060b !important;border-
     root.setProperty('--sub-track', st.subTrack + 'em');
   }
 
+  function randomTextColor(){
+    var bg = bgPresets[bgKey];
+    var useLight = (mode === 'neon') || bg.dark;
+    var pool = useLight ? lightTextPalette : darkTextPalette;
+    textColor = pick(pool);
+    subColor = useLight ? 'rgba(232,244,255,.72)' : 'rgba(20,20,20,.62)';
+    applyPalette();
+    statusEl.textContent = 'Warna teks diacak: ' + textColor;
+  }
+
+  function randomBackground(){
+    var keys = Object.keys(bgPresets);
+    var nextKey = pick(keys);
+    bgKey = nextKey;
+    bgSelect.value = nextKey;
+    var bg = bgPresets[nextKey];
+    if(mode === 'neon'){
+      textColor = '#e8f4ff';
+      subColor = '#7f93b3';
+    } else if(bg.dark){
+      textColor = pick(lightTextPalette);
+      subColor = 'rgba(232,244,255,.72)';
+    } else {
+      textColor = pick(darkTextPalette);
+      subColor = 'rgba(20,20,20,.62)';
+    }
+    applyPalette();
+    statusEl.textContent = 'Background diacak: ' + nextKey;
+  }
+
+  function randomTheme(){
+    var modes = ['spin','layer','cube','coin','neon'];
+    var fonts = ['modern','elegant','minimal','bold'];
+    var weights = ['200','400','500','700','900'];
+    var nextMode = pick(modes);
+    var nextFont = pick(fonts);
+    var nextWeight = pick(weights);
+
+    setMode(nextMode);
+    fontKey = nextFont;
+    fontSelect.value = nextFont;
+    fontWeight = parseInt(nextWeight, 10);
+    weightSelect.value = nextWeight;
+    applyTypography();
+
+    if(nextMode === 'neon'){
+      bgKey = 'obsidian';
+      bgSelect.value = 'obsidian';
+      textColor = pick(['#e8f4ff','#38d6ff','#ffd9f2']);
+      subColor = '#7f93b3';
+      applyPalette();
+    } else {
+      randomBackground();
+    }
+    statusEl.textContent = 'Random Tema: ' + nextMode + ' • ' + nextFont + ' • ' + nextWeight;
+  }
+
   function setMode(m){
     mode = m; elapsed = 0; dYaw = 0; dPitch = 0;
     for(var k in groups) groups[k].visible = (groups[k] === groups[m]);
-    document.body.classList.toggle('neon', m === 'neon');
-    document.querySelectorAll('#tabs button[data-m]').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.m === m)); });
+    document.querySelectorAll('#tabs button[data-m]').forEach(function(b){
+      b.setAttribute('aria-pressed', String(b.dataset.m === m));
+    });
+    if(m === 'neon'){
+      textColor = '#e8f4ff';
+      subColor = '#7f93b3';
+    } else if(!bgPresets[bgKey].dark){
+      textColor = '#141414';
+      subColor = '#6b6a67';
+    } else {
+      textColor = '#f3f2ef';
+      subColor = '#9a9894';
+    }
+    applyPalette();
   }
+
   document.getElementById('tabs').addEventListener('click', function(e){
     var b = e.target.closest('button[data-m]');
     if(b) setMode(b.dataset.m);
@@ -360,36 +511,25 @@ body.neon .dl-btn{background:#38d6ff !important;color:#05060b !important;border-
     pauseBtn.textContent = paused ? '▶ Lanjut' : '⏸ Pause';
   });
 
-  document.getElementById('fontOpts').addEventListener('click', function(e){
-    var b = e.target.closest('button[data-f]');
-    if(!b) return;
-    fontKey = b.dataset.f;
-    document.querySelectorAll('#fontOpts button').forEach(function(x){ x.setAttribute('aria-pressed', String(x.dataset.f === fontKey)); });
-    applyTypography();
+  fontSelect.addEventListener('change', function(){ fontKey = fontSelect.value; applyTypography(); });
+  weightSelect.addEventListener('change', function(){ fontWeight = parseInt(weightSelect.value, 10); applyTypography(); });
+  bgSelect.addEventListener('change', function(){
+    bgKey = bgSelect.value;
+    var bg = bgPresets[bgKey];
+    if(mode !== 'neon'){
+      textColor = bg.dark ? '#f3f2ef' : '#141414';
+      subColor = bg.dark ? '#9a9894' : '#6b6a67';
+    }
+    applyPalette();
   });
 
-  document.getElementById('weightOpts').addEventListener('click', function(e){
-    var b = e.target.closest('button[data-w]');
-    if(!b) return;
-    fontWeight = parseInt(b.dataset.w, 10);
-    document.querySelectorAll('#weightOpts button').forEach(function(x){ x.setAttribute('aria-pressed', String(x.dataset.w === b.dataset.w)); });
-    applyTypography();
-  });
-
-  function setBg(bg){
-    bgMode = bg;
-    document.body.classList.toggle('bg-white', bg === 'white');
-    document.body.classList.toggle('bg-transparent', bg === 'transparent');
-    document.querySelectorAll('#bgOpts button').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.bg === bg)); });
-  }
-  document.getElementById('bgOpts').addEventListener('click', function(e){
-    var b = e.target.closest('button[data-bg]');
-    if(b) setBg(b.dataset.bg);
-  });
+  document.getElementById('rndTextColorBtn').addEventListener('click', randomTextColor);
+  document.getElementById('rndBgBtn').addEventListener('click', randomBackground);
+  document.getElementById('rndThemeBtn').addEventListener('click', randomTheme);
 
   setMode('spin');
-  setBg('white');
   applyTypography();
+  applyPalette();
 
   function frame(now){
     var dt = (now - lastNow)/1000;
@@ -433,9 +573,7 @@ body.neon .dl-btn{background:#38d6ff !important;color:#05060b !important;border-
   }
   requestAnimationFrame(frame);
 
-  // ===== EXPORT HD (4000 × 4000 px) TERMASUK TEKS FOKUS FURNITURE =====
-  var EXPORT_SIZE = 4000;
-
+  // ===== EXPORT HD DINAMIS =====
   function drawTrackedText(ctx, text, x, y, trackingPx){
     var chars = text.split('');
     var widths = chars.map(function(ch){ return ctx.measureText(ch).width; });
@@ -449,55 +587,51 @@ body.neon .dl-btn{background:#38d6ff !important;color:#05060b !important;border-
     }
   }
 
-  function renderHDCanvas(format){
+  function renderHDCanvas(format, size){
     var hdRenderer = new THREE.WebGLRenderer({antialias:true, alpha:true, preserveDrawingBuffer:true});
     hdRenderer.setPixelRatio(1);
-    // Logo dirender pada bagian atas agar proporsional dengan teks di bawah
     var hasText = (fontKey !== 'none');
-    var logoH = hasText ? Math.round(EXPORT_SIZE * 0.78) : EXPORT_SIZE;
-    hdRenderer.setSize(EXPORT_SIZE, logoH, false);
+    var logoH = hasText ? Math.round(size * 0.78) : size;
+    hdRenderer.setSize(size, logoH, false);
 
-    var useTransparent = (bgMode === 'transparent' && format === 'png' && mode !== 'neon');
+    var bg = bgPresets[bgKey];
+    var isNeon = (mode === 'neon');
+    var useTransparent = (bg.trans && format === 'png' && !isNeon);
     hdRenderer.setClearColor(0x000000, 0);
 
     var savedAspect = camera.aspect;
-    camera.aspect = EXPORT_SIZE / logoH;
+    camera.aspect = size / logoH;
     camera.updateProjectionMatrix();
-
     hdRenderer.render(scene, camera);
-
     camera.aspect = savedAspect;
     camera.updateProjectionMatrix();
 
     var out = document.createElement('canvas');
-    out.width = EXPORT_SIZE;
-    out.height = EXPORT_SIZE;
+    out.width = size;
+    out.height = size;
     var ctx = out.getContext('2d');
 
     if(!useTransparent){
-      ctx.fillStyle = (mode === 'neon') ? '#05060b' : '#ffffff';
-      ctx.fillRect(0, 0, EXPORT_SIZE, EXPORT_SIZE);
+      ctx.fillStyle = isNeon ? '#05060b' : bg.hex;
+      ctx.fillRect(0, 0, size, size);
     }
 
-    // Gambar Logo 3D
-    ctx.drawImage(hdRenderer.domElement, 0, 0, EXPORT_SIZE, logoH);
+    ctx.drawImage(hdRenderer.domElement, 0, 0, size, logoH);
     hdRenderer.dispose();
 
-    // Gambar Teks FOKUS FURNITURE jika aktif
     if(hasText){
       var st = fontStyles[fontKey];
-      var mainSize = Math.round(EXPORT_SIZE * 0.068 * st.mainScale);
+      var mainSize = Math.round(size * 0.068 * st.mainScale);
       var subSize = Math.round(mainSize * st.subScale);
       var subWeight = Math.max(200, Math.min(700, fontWeight - 200));
 
-      var isNeon = (mode === 'neon');
-      ctx.fillStyle = isNeon ? '#e8f4ff' : '#141414';
+      ctx.fillStyle = textColor;
       ctx.font = fontWeight + ' ' + mainSize + 'px ' + st.family;
-      drawTrackedText(ctx, 'FOKUS', EXPORT_SIZE / 2, EXPORT_SIZE * 0.815, mainSize * st.track);
+      drawTrackedText(ctx, 'FOKUS', size / 2, size * 0.815, mainSize * st.track);
 
-      ctx.fillStyle = isNeon ? '#7f93b3' : '#6b6a67';
+      ctx.fillStyle = subColor;
       ctx.font = subWeight + ' ' + subSize + 'px ' + st.family;
-      drawTrackedText(ctx, 'FURNITURE', EXPORT_SIZE / 2, EXPORT_SIZE * 0.89, subSize * st.subTrack);
+      drawTrackedText(ctx, 'FURNITURE', size / 2, size * 0.89, subSize * st.subTrack);
     }
 
     return out;
@@ -513,37 +647,35 @@ body.neon .dl-btn{background:#38d6ff !important;color:#05060b !important;border-
   }
 
   function handleExport(fmt){
+    var size = parseInt(sizeSelect.value, 10) || 4000;
     var btns = document.querySelectorAll('.dl-btn');
     btns.forEach(function(b){ b.disabled = true; });
-    statusEl.textContent = 'Memproses render HD 4000×4000 px...';
+    statusEl.textContent = 'Memproses render ' + size + '×' + size + ' px...';
 
     setTimeout(function(){
       try {
-        var canvasHD = renderHDCanvas(fmt);
-        var suffix = (mode === 'neon') ? 'neon' : bgMode;
-        var baseName = 'fokus-furniture-' + mode + '-' + fontKey + '-w' + fontWeight + '-' + suffix + '-4000px';
+        var canvasHD = renderHDCanvas(fmt, size);
+        var suffix = (mode === 'neon') ? 'neon' : bgKey;
+        var baseName = 'fokus-furniture-' + mode + '-' + fontKey + '-w' + fontWeight + '-' + suffix + '-' + size + 'px';
 
         if(fmt === 'png'){
           canvasHD.toBlob(function(blob){
             var url = URL.createObjectURL(blob);
             downloadFile(url, baseName + '.png');
             setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
-            statusEl.textContent = 'Berhasil mengunduh PNG HD (4000×4000 px).';
+            statusEl.textContent = 'Selesai: PNG ' + size + '×' + size + ' px.';
           }, 'image/png');
         } else if(fmt === 'jpg'){
           var jpgUrl = canvasHD.toDataURL('image/jpeg', 0.96);
           downloadFile(jpgUrl, baseName + '.jpg');
-          statusEl.textContent = 'Berhasil mengunduh JPG HD (4000×4000 px).';
+          statusEl.textContent = 'Selesai: JPG ' + size + '×' + size + ' px.';
         } else if(fmt === 'pdf'){
           var imgData = canvasHD.toDataURL('image/jpeg', 0.95);
-          var pdf = new window.jspdf.jsPDF({
-            orientation: 'portrait',
-            unit: 'mm',
-            format: [300, 300]
-          });
-          pdf.addImage(imgData, 'JPEG', 0, 0, 300, 300);
+          var mm = Math.round(size * 0.075);
+          var pdf = new window.jspdf.jsPDF({ orientation: 'portrait', unit: 'mm', format: [mm, mm] });
+          pdf.addImage(imgData, 'JPEG', 0, 0, mm, mm);
           pdf.save(baseName + '.pdf');
-          statusEl.textContent = 'Berhasil mengunduh PDF HD (300×300 mm).';
+          statusEl.textContent = 'Selesai: PDF ' + mm + '×' + mm + ' mm.';
         }
       } catch(err){
         statusEl.textContent = 'Gagal mengekspor: ' + err.message;
@@ -554,9 +686,7 @@ body.neon .dl-btn{background:#38d6ff !important;color:#05060b !important;border-
   }
 
   document.querySelectorAll('.dl-btn').forEach(function(btn){
-    btn.addEventListener('click', function(){
-      handleExport(btn.dataset.fmt);
-    });
+    btn.addEventListener('click', function(){ handleExport(btn.dataset.fmt); });
   });
 })();
 </script>
