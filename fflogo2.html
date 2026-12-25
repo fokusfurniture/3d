@@ -671,7 +671,8 @@ button[aria-pressed="true"]{
           statusEl.textContent = 'Selesai: JPG ' + size + '×' + size + ' px.';
         } else if(fmt === 'pdf'){
           var imgData = canvasHD.toDataURL('image/jpeg', 0.95);
-          var mm = Math.round(size * 0.075);
+          var mm = Math.round(size * 0.0846667);
+          
           var pdf = new window.jspdf.jsPDF({ orientation: 'portrait', unit: 'mm', format: [mm, mm] });
           pdf.addImage(imgData, 'JPEG', 0, 0, mm, mm);
           pdf.save(baseName + '.pdf');
