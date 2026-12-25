@@ -160,7 +160,7 @@ button[aria-pressed="true"]{
 .divider{width:1px;height:22px;background:var(--border);flex-shrink:0;margin:0 2px}
 #status{font-size:12px;color:var(--muted);min-height:16px;text-align:center}
 body.full .controls{display:none}
-body.full #preview-wrap{position:fixed;inset:0;z-index:50;margin:0;max-width:none;width:100%;height:100%;border:0;border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:inherit}
+body.full #preview-wrap{position:fixed;top:0;left:0;right:0;bottom:0;z-index:50;margin:0;max-width:none;width:100%;height:100%;border:0;border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:inherit}
 body.full #stage{width:100%!important;height:75%!important;max-width:none!important;max-height:none!important;aspect-ratio:auto!important;flex:none}
 </style>
 </head>
@@ -175,10 +175,10 @@ body.full #stage{width:100%!important;height:75%!important;max-width:none!import
   <div class="scroll-row" id="tabs" aria-label="Gaya animasi dan model logo">
     <button type="button" data-m="spin" aria-pressed="true">Putar</button>
     <button type="button" data-m="layer" aria-pressed="false">Lapisan</button>
-    <button type="button" data-m="cube" aria-pressed="false">Kubus</button>
     <button type="button" data-m="coin" aria-pressed="false">Koin</button>
-    <button type="button" data-m="neon" aria-pressed="false">Neon</button>
     <button type="button" data-m="combo" aria-pressed="false">Gabungan</button>
+    <button type="button" data-m="cube" aria-pressed="false">Kubus</button>
+    <button type="button" data-m="neon" aria-pressed="false">Neon</button>
     <span class="divider"></span>
     <button type="button" data-m="diamond" aria-pressed="false">💎 Berlian</button>
     <button type="button" data-m="gold" aria-pressed="false">✨ Emas</button>
@@ -200,7 +200,19 @@ body.full #stage{width:100%!important;height:75%!important;max-width:none!import
         <option value="silver">🌟 Silver Chrome</option>
         <option value="rosegold">🌸 Rose Gold</option>
         <option value="backlight">Cahaya Belakang</option>
+        <option value="led">Neon LED</option>
+        <option value="galaksi">🌌 Pusaran Galaksi</option>
+        <option value="aurora">🌈 Aurora</option>
+        <option value="nebula">☁️ Nebula</option>
+        <option value="bara">🔥 Bara Api</option>
       </select>
+        <div id="ledPanel" style="display:none;margin-top:8px">
+          <label for="ledPower">Intensitas Cahaya</label>
+          <input type="range" id="ledPower" min="0" max="100" value="70" style="width:100%">
+          <label for="ledHue">Warna Cahaya (paling kiri putih)</label>
+          <input type="range" id="ledHue" min="0" max="360" value="0" style="width:100%;height:14px;-webkit-appearance:none;appearance:none;border-radius:7px;background:linear-gradient(90deg,#fff 0,#fff 6%,#ff8a00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)">
+          <label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="ledMix"> Warna campuran (berputar)</label>
+        </div>
     </div>
 
     <div class="field">
@@ -250,6 +262,14 @@ body.full #stage{width:100%!important;height:75%!important;max-width:none!import
     </div>
 
     <div class="field">
+      <label for="ratioSelect">Rasio Unduhan</label>
+      <select id="ratioSelect">
+        <option value="square" selected>Kotak 1:1</option>
+        <option value="story">Story 9:16</option>
+      </select>
+    </div>
+
+    <div class="field">
       <label for="speedSelect">Kecepatan Motion</label>
       <select id="speedSelect">
         <option value="0.5">Sangat pelan (0,5×)</option>
@@ -257,6 +277,8 @@ body.full #stage{width:100%!important;height:75%!important;max-width:none!import
         <option value="1" selected>Normal (1×)</option>
         <option value="1.5">Cepat (1,5×)</option>
         <option value="2">Sangat cepat (2×)</option>
+        <option value="3">Kilat (3×)</option>
+        <option value="4">Super kilat (4×)</option>
       </select>
     </div>
 
@@ -304,7 +326,10 @@ body.full #stage{width:100%!important;height:75%!important;max-width:none!import
       statusEl = document.getElementById('status');
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  var renderer = new THREE.WebGLRenderer({antialias:true, alpha:true, preserveDrawingBuffer:true});
+  if(!window.THREE){ statusEl.textContent = 'Gagal memuat mesin 3D. Cek internet, lalu muat ulang.'; return; }
+  var renderer;
+  try { renderer = new THREE.WebGLRenderer({antialias:true, alpha:true, preserveDrawingBuffer:true}); }
+  catch(e){ statusEl.textContent = 'Browser ini tidak mendukung tampilan 3D (WebGL). Buka di Chrome atau Safari.'; return; }
   renderer.setPixelRatio(Math.min(devicePixelRatio||1, 2));
   stage.insertBefore(renderer.domElement, floorEl);
 
@@ -376,7 +401,7 @@ body.full #stage{width:100%!important;height:75%!important;max-width:none!import
   // Cahaya dari belakang logo ke arah kamera
   var glowCanvas=document.createElement('canvas'); glowCanvas.width=glowCanvas.height=256;
   (function(){ var x=glowCanvas.getContext('2d'), g=x.createRadialGradient(128,128,0,128,128,128);
-    [[0,'rgba(255,252,242,1)'],[.45,'rgba(255,232,190,.85)'],[.68,'rgba(255,205,135,.25)'],[1,'rgba(255,190,110,0)']].forEach(function(c){ g.addColorStop(c[0],c[1]); });
+    [[0,'rgba(255,255,255,1)'],[.45,'rgba(255,255,255,.8)'],[.68,'rgba(255,255,255,.22)'],[1,'rgba(255,255,255,0)']].forEach(function(c){ g.addColorStop(c[0],c[1]); });
     x.fillStyle=g; x.fillRect(0,0,256,256); })();
   var glowTex = new THREE.CanvasTexture(glowCanvas);
   function glowSprite(size, z){
@@ -452,6 +477,7 @@ body.full #stage{width:100%!important;height:75%!important;max-width:none!import
 
   function resize(){
     var w = stage.clientWidth, h = stage.clientHeight;
+    if(!h){ h = w; stage.style.height = w + 'px'; }
     renderer.setSize(w, h, false);
     camera.aspect = w/h;
     camera.updateProjectionMatrix();
@@ -489,7 +515,128 @@ body.full #stage{width:100%!important;height:75%!important;max-width:none!import
     rosegold: { plate:{color:0x24171a,roughness:.22,metalness:.85,emissive:0x14080b,opacity:1}, letter:{color:0xf5b8b0,roughness:.14,metalness:.94,emissive:0x421d18,opacity:1}, decal:{color:0x5c3633,roughness:.24,metalness:.85}, edgeOp:.55, edgeCol:0xffd6cf, prism:.8, sparkle:true, spCol:0xffe2dc }
   };
 
+  // material efek: dasar chrome/emas + efek yang mengelilingi logo
+  materialPresets.galaksi = Object.assign({}, materialPresets.silver, {fx:'galaksi', sparkle:true, spCol:0xbcd2ff, edgeCol:0x9fb8ff});
+  materialPresets.aurora = Object.assign({}, materialPresets.diamond, {fx:'aurora', sparkle:false, spCol:0x7dffc8, edgeCol:0x7dffc8});
+  materialPresets.nebula = Object.assign({}, materialPresets.silver, {fx:'nebula', sparkle:true, spCol:0xc060ff, edgeCol:0xd9a0ff});
+  materialPresets.bara = Object.assign({}, materialPresets.gold, {fx:'bara', sparkle:false, spCol:0xff7a1a, edgeCol:0xffa04a});
+
   materialPresets.backlight = Object.assign({}, materialPresets.classic, {edgeOp:.9, edgeCol:0xffdfaa});
+
+  materialPresets.led = Object.assign({}, materialPresets.classic, {edgeOp:.18, edgeCol:0xffffff});
+
+  // Neon merata: huruf menyala rata + pendar mengikuti bentuk F
+  var lensMat = new THREE.MeshStandardMaterial({color:0x2a2a2a, roughness:.15, metalness:.2, emissive:0xffffff});
+  function ledSprite(z){
+    var sp = new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex, blending:THREE.AdditiveBlending, depthWrite:false, depthTest:false, transparent:true}));
+    sp.position.set(-.2,.45,z); sp.visible = false; flat.add(sp); return sp;
+  }
+  var ledF = ledSprite(.6), ledB = ledSprite(-.6);
+  // Sinar pelangi (difraksi) dari titik cahaya
+  var rayCanvas = document.createElement('canvas'); rayCanvas.width = rayCanvas.height = 512;
+  (function(){ var x = rayCanvas.getContext('2d'), im = x.createImageData(512,512), d = im.data, c = new THREE.Color();
+    for(var j=0;j<512;j++) for(var i=0;i<512;i++){
+      var dx=(i-256)/256, dy=(j-256)/256, r=Math.sqrt(dx*dx+dy*dy); if(r>=1) continue;
+      var a=Math.atan2(dy,dx), ray = Math.pow(.5+.5*Math.sin(a*23+Math.sin(a*7)*2), 5)*.75 + Math.pow(.5+.5*Math.sin(a*41+1.7), 8)*.45 + .08;
+      c.setHSL((r*2.6 + Math.sin(a*11)*.08 + 1) % 1, .85, .6);
+      var k=(j*512+i)*4; d[k]=c.r*255; d[k+1]=c.g*255; d[k+2]=c.b*255;
+      d[k+3]=255*Math.min(1, ray*Math.pow(1-r,1.3)*Math.min(1,r*7));
+    }
+    x.putImageData(im,0,0); })();
+  var rayTex = new THREE.CanvasTexture(rayCanvas);
+  var auraCanvas = document.createElement('canvas'); auraCanvas.width = auraCanvas.height = 512;
+  (function(){ var x = auraCanvas.getContext('2d'), k = 512/4.4;
+    x.shadowColor = '#fff'; x.fillStyle = 'rgba(255,255,255,.35)';
+    [70,40,18,6].forEach(function(blur){
+      x.shadowBlur = blur; x.beginPath();
+      fPts.forEach(function(v,i){ var px = 256 + v.x*k, py = 256 - v.y*k; if(i) x.lineTo(px,py); else x.moveTo(px,py); });
+      x.closePath(); x.fill();
+    }); })();
+  var auraTex = new THREE.CanvasTexture(auraCanvas);
+  function aura(ry){
+    var m = new THREE.Mesh(new THREE.PlaneGeometry(4.4,4.4), new THREE.MeshBasicMaterial({map:auraTex, blending:THREE.AdditiveBlending, transparent:true, depthWrite:false}));
+    m.rotation.y = ry; m.visible = false; flat.add(m); return m;
+  }
+  var auraF = aura(0), auraB = aura(Math.PI);
+  function raySprite(z){ var sp = ledSprite(z); sp.material.map = rayTex; sp.scale.set(10,10,1); return sp; }
+  var rayF = raySprite(.62), rayB = raySprite(-.62);
+  // Lens flare: sumber terang, cincin pelangi, bulatan berderet diagonal
+  function flareTex(stops){
+    var c = document.createElement('canvas'); c.width = c.height = 256; var x = c.getContext('2d');
+    var g = x.createRadialGradient(128,128,0,128,128,128);
+    stops.forEach(function(a){ g.addColorStop(a[0], a[1]); });
+    x.fillStyle = g; x.fillRect(0,0,256,256); return new THREE.CanvasTexture(c);
+  }
+  var discTex = flareTex([[0,'rgba(255,255,255,.45)'],[.8,'rgba(255,255,255,.55)'],[.93,'rgba(255,255,255,.85)'],[.97,'rgba(255,255,255,0)'],[1,'rgba(255,255,255,0)']]);
+  var ringTex = flareTex([[0,'rgba(0,0,0,0)'],[.7,'rgba(0,0,0,0)'],[.76,'rgba(255,60,60,.6)'],[.81,'rgba(255,220,60,.7)'],[.86,'rgba(60,255,120,.6)'],[.91,'rgba(60,150,255,.6)'],[.96,'rgba(180,60,255,.3)'],[1,'rgba(0,0,0,0)']]);
+  var flare = new THREE.Group(); flare.visible = false; scene.add(flare);
+  // [posisi di garis (0 = sumber), ukuran, warna, opasitas, tekstur]
+  var flares = [
+    [0, 1.9, 0xfff6dc, 1, glowTex], [0, .7, 0xffffff, 1, glowTex], [0, 2.1, 0xffffff, .65, ringTex],
+    [.17, .7, 0xffee33, .6, discTex], [.23, 1.2, 0x55ee44, .3, discTex], [.33, .28, 0xffffcc, .9, glowTex], [.38, .48, 0xffdd88, .35, discTex],
+    [.53, .9, 0xff5544, .35, discTex], [.58, .46, 0xffffaa, .8, discTex], [.62, 1.3, 0x99ddff, .2, discTex],
+    [.68, .3, 0xffffff, 1, glowTex], [.76, 1.7, 0x55cccc, .2, discTex], [.95, 2.5, 0x2266aa, .22, discTex], [.95, 2.8, 0xffffff, .3, ringTex]
+  ].map(function(f){
+    var sp = new THREE.Sprite(new THREE.SpriteMaterial({map:f[4], color:f[2], blending:THREE.AdditiveBlending, depthWrite:false, depthTest:false, transparent:true}));
+    sp.scale.set(f[1], f[1], 1); flare.add(sp); return {sp:sp, size:f[1], at:f[0], base:new THREE.Color(f[2]), op:f[3]};
+  });
+  function updateFlare(strength, col, t){
+    // kilau kecil: hanya saat logo berada di sekitar sudut FLARE_SUDUT
+    var FLARE_SUDUT = .32, FLARE_LEBAR = .09;
+    var beda = Math.atan2(Math.sin(world.rotation.y - FLARE_SUDUT), Math.cos(world.rotation.y - FLARE_SUDUT));
+    var kilau = Math.exp(-Math.pow(beda / FLARE_LEBAR, 2)) * .75;
+    // ledakan cahaya: sekali per durasi loop
+    var cycle = (parseFloat(loopSelect.value) || 6) * motionSpeed();
+    var jarak = (((t % cycle) / cycle) - .62) * cycle / motionSpeed();
+    var puncak = Math.exp(-Math.pow(jarak / .4, 2));
+    var besar = 1 + puncak * .45;
+    strength *= Math.max(kilau, puncak * 1.9);
+    var sx = -1.7 + Math.sin(world.rotation.y)*.8, sy = 1.75 - Math.sin(world.rotation.x)*.8;
+    flares.forEach(function(f){
+      var k = 1 - f.at*1.9;
+      f.sp.position.set(sx*k, sy*k, 2.5);
+      f.sp.material.color.copy(f.base).lerp(col, .3);
+      f.sp.material.opacity = Math.min(1, f.op * strength);
+      f.sp.scale.set(f.size * besar, f.size * besar, 1);
+    });
+  }
+
+  function applyLed(t){
+    var on = matKey === 'led', back = matKey === 'backlight';
+    document.getElementById('ledPanel').style.display = (on || back) ? 'block' : 'none';
+    fF.material = fB.material = on ? lensMat : letterMat;
+    fF.scale.z = fB.scale.z = on ? .08 : 1;
+    ledF.visible = ledB.visible = false;
+    auraF.visible = auraB.visible = rayF.visible = rayB.visible = on && mode !== 'neon';
+    rayF.visible = rayB.visible = false;
+    flare.visible = (on || back) && mode !== 'neon';
+    if(!on && !back) return;
+    var p = document.getElementById('ledPower').value / 100, h = +document.getElementById('ledHue').value;
+    var mix = document.getElementById('ledMix').checked;
+    document.getElementById('ledHue').disabled = mix;
+    // satu putaran warna per durasi loop, jadi ujungnya menyambung ke awal
+    var cycle = (parseFloat(loopSelect.value) || 6) * motionSpeed();
+    var col = mix ? new THREE.Color().setHSL((t / cycle) % 1, 1, .55) : h < 22 ? new THREE.Color(back ? 0xffe2b4 : 0xffffff) : new THREE.Color().setHSL(h/360, 1, .55);
+    updateFlare(cl((p - .35) / .4), col, t);
+    if(back){
+      backGlow.material.color.copy(col); glare.material.color.copy(col); facetMat.color.copy(col);
+      backGlow.material.opacity = cl(p*1.4);
+      var bs = 4.4 + p*2.8; backGlow.scale.set(bs, bs, 1);
+      glare.material.opacity *= p/.7;
+      return;
+    }
+    lensMat.emissive.copy(col).multiplyScalar(.12 + p*1.15);
+    var pas = cl((1 - Math.abs(p - .75)/.3) * 1.5), facing = Math.cos(world.rotation.y);
+    var tint = col.clone().lerp(new THREE.Color(0xffffff), .5);
+    auraF.position.z = fF.position.z + .06; auraB.position.z = fB.position.z - .06;
+    auraF.material.color.copy(col); auraB.material.color.copy(col);
+    auraF.material.opacity = auraB.material.opacity = cl(p*1.1);
+    [[rayF, cl(facing)], [rayB, cl(-facing)]].forEach(function(a){
+      a[0].material.color.copy(tint);
+      a[0].material.opacity = pas * a[1] * .5;
+      a[0].material.rotation = Math.sin(world.rotation.y) * .5;
+    });
+  }
 
   var fontStyles = {
     modern:  { family: '"Montserrat", sans-serif',       track: 0.32, subTrack: 0.52, mainScale: 1.0,  subScale: 0.42 },
@@ -608,7 +755,7 @@ body.full #stage{width:100%!important;height:75%!important;max-width:none!import
   document.getElementById('tabs').addEventListener('click', function(e){ var b = e.target.closest('button[data-m]'); if(b) setMode(b.dataset.m); });
   pauseBtn.addEventListener('click', function(){ paused = !paused; pauseBtn.setAttribute('aria-pressed', String(paused)); pauseBtn.textContent = paused ? '▶ Lanjut' : '⏸ Pause'; });
   matSelect.addEventListener('change', function(){ matKey = matSelect.value;
-    if(matKey === 'backlight' && mode !== 'neon'){ bgKey = 'obsidian'; bgSelect.value = 'obsidian'; textColor = '#ffe9c4'; subColor = 'rgba(255,233,196,.7)'; applyPalette(); }
+    if((matKey === 'backlight' || matKey === 'led' || materialPresets[matKey].fx) && mode !== 'neon'){ bgKey = 'obsidian'; bgSelect.value = 'obsidian'; textColor = '#ffe9c4'; subColor = 'rgba(255,233,196,.7)'; applyPalette(); }
     applyMaterial(); });
   fontSelect.addEventListener('change', function(){ fontKey = fontSelect.value; applyTypography(); });
   weightSelect.addEventListener('change', function(){ fontWeight = parseInt(weightSelect.value, 10); applyTypography(); });
@@ -622,6 +769,108 @@ body.full #stage{width:100%!important;height:75%!important;max-width:none!import
   document.getElementById('rndThemeBtn').addEventListener('click', randomTheme);
 
   setMode('spin'); applyMaterial(); applyTypography(); applyPalette();
+
+  // Asap/kabut untuk material kilau: melayang mengitari logo dan tersapu putarannya
+  var asapTex = flareTex([[0,'rgba(255,255,255,.55)'],[.35,'rgba(255,255,255,.28)'],[.7,'rgba(255,255,255,.08)'],[1,'rgba(255,255,255,0)']]);
+  var asap = [], asapYaw = null, asapT = 0, asapSapu = 0;
+  for(var i = 0; i < 46; i++){
+    var sp = new THREE.Sprite(new THREE.SpriteMaterial({map:asapTex, transparent:true, depthWrite:false, opacity:0}));
+    sp.visible = false; scene.add(sp);
+    var r = function(n){ var v = Math.sin((i + 1) * n) * 43758.5453; return v - Math.floor(v); };
+    asap.push({sp:sp, sudut:r(12.9)*Math.PI*2, radius:1.3 + r(78.2)*1.3, tinggi:-1.1 + r(39.4)*1.9, ukuran:.7 + r(11.1)*1.1, ikut:.3 + r(53.7)*.7, fase:r(27.3)*6.28});
+  }
+  function updateAsap(t){
+    var mp = materialPresets[matKey], aktif = !!(mp && mp.sparkle) && mode !== 'neon';
+    var yawNow = world.rotation.y, dt = t - asapT;
+    if(asapYaw === null || dt < 0 || dt > .6){ asapSapu = 0; }
+    else {
+      var d = Math.atan2(Math.sin(yawNow - asapYaw), Math.cos(yawNow - asapYaw));
+      asapSapu = asapSapu * Math.exp(-dt * 1.8) + d;
+    }
+    asapYaw = yawNow; asapT = t;
+    var tenaga = cl(Math.abs(asapSapu) * .8);
+    asap.forEach(function(a){
+      a.sp.visible = aktif;
+      if(!aktif) return;
+      var sudut = a.sudut + yawNow - asapSapu * a.ikut + t * .12;
+      var radius = a.radius * (1 + tenaga * .25);
+      a.sp.position.set(Math.sin(sudut) * radius, world.position.y + a.tinggi + Math.sin(t * .8 + a.fase) * .15, Math.cos(sudut) * radius * .7);
+      var sc = a.ukuran * (1 + tenaga * .4);
+      a.sp.scale.set(sc * 1.5, sc, 1);
+      a.sp.material.color.setHex(mp.spCol).lerp(new THREE.Color(0xaab4c4), .5);
+      a.sp.material.opacity = .11 + tenaga * .2;
+    });
+  }
+
+  // Efek kosmik di sekeliling logo
+  var titikTex = flareTex([[0,'rgba(255,255,255,1)'],[.25,'rgba(255,255,255,.7)'],[1,'rgba(255,255,255,0)']]);
+  function acak(i, n){ var v = Math.sin((i + 1) * n) * 43758.5453; return v - Math.floor(v); }
+  function titik(jumlah, ukuran){
+    var g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(jumlah*3), 3));
+    g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(jumlah*3), 3));
+    var o = new THREE.Points(g, new THREE.PointsMaterial({map:titikTex, size:ukuran, vertexColors:true, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending}));
+    o.frustumCulled = false; o.visible = false; scene.add(o); return o;
+  }
+  var galaksi = titik(1100, .13), bara = titik(260, .2), warna = new THREE.Color();
+
+  var auroraCanvas = document.createElement('canvas'); auroraCanvas.width = 512; auroraCanvas.height = 128;
+  (function(){
+    var x = auroraCanvas.getContext('2d');
+    for(var i = 0; i < 512; i++){
+      var kuat = .25 + .75 * Math.pow(.5 + .5*Math.sin(i*.11) * Math.sin(i*.037 + 1), 2);
+      var g = x.createLinearGradient(0, 0, 0, 128);
+      g.addColorStop(0, 'rgba(150,80,255,0)'); g.addColorStop(.35, 'rgba(80,170,255,' + .5*kuat + ')');
+      g.addColorStop(.75, 'rgba(60,255,160,' + kuat + ')'); g.addColorStop(1, 'rgba(60,255,160,0)');
+      x.fillStyle = g; x.fillRect(i, 0, 1, 128);
+    }
+  })();
+  var tirai = [0, 1].map(function(n){
+    var geo = new THREE.CylinderGeometry(2.7 + n*.45, 2.7 + n*.45, 1.7, 96, 6, true);
+    var mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(auroraCanvas), transparent:true, opacity:.6 - n*.2, side:THREE.DoubleSide, depthWrite:false, blending:THREE.AdditiveBlending}));
+    mesh.visible = false; scene.add(mesh);
+    return {mesh:mesh, asal:geo.attributes.position.array.slice()};
+  });
+
+  function updateKosmos(t){
+    var fx = mode !== 'neon' && materialPresets[matKey] ? materialPresets[matKey].fx : null;
+    var putar = world.rotation.y, y0 = world.position.y;
+    galaksi.visible = fx === 'galaksi'; bara.visible = fx === 'bara';
+    tirai.forEach(function(a){ a.mesh.visible = fx === 'aurora'; });
+    if(fx === 'galaksi'){
+      var p = galaksi.geometry.attributes.position, c = galaksi.geometry.attributes.color;
+      for(var i = 0; i < p.count; i++){
+        var j = acak(i, 12.9), r = 1.5 + j*2;
+        var a = (i % 3) * 2.094 + j*4.2 + (acak(i, 78.2) - .5)*.7 + t*(.7 - j*.35) + putar;
+        var x = Math.cos(a)*r, z = Math.sin(a)*r;
+        p.setXYZ(i, x, y0 - .15 + z*.3 + x*.12 + (acak(i, 39.4) - .5)*.25, z*.75);
+        warna.setHSL(.58 + j*.22, .9, .55 + acak(i, 11.1)*.35); c.setXYZ(i, warna.r, warna.g, warna.b);
+      }
+      p.needsUpdate = c.needsUpdate = true;
+    } else if(fx === 'bara'){
+      var q = bara.geometry.attributes.position, w = bara.geometry.attributes.color;
+      for(var k = 0; k < q.count; k++){
+        var umur = (acak(k, 53.7) + t*(.18 + acak(k, 27.3)*.22)) % 1;
+        var sd = acak(k, 12.9)*6.283 + umur*3 + t*.5 + putar, rr = 1.4 + acak(k, 78.2)*1.4;
+        q.setXYZ(k, Math.cos(sd)*rr, y0 - 1.7 + umur*3.6, Math.sin(sd)*rr*.7);
+        var nyala = Math.sin(umur*Math.PI);
+        w.setXYZ(k, nyala, nyala*(.65 - umur*.5), nyala*.08);
+      }
+      q.needsUpdate = w.needsUpdate = true;
+    } else if(fx === 'aurora'){
+      tirai.forEach(function(a, n){
+        var pos = a.mesh.geometry.attributes.position;
+        for(var v = 0; v < pos.count; v++){
+          var ax = a.asal[v*3], ay = a.asal[v*3+1], az = a.asal[v*3+2], sdt = Math.atan2(ax, az);
+          var gel = 1 + .09*Math.sin(sdt*4 + t*1.6 + n*2);
+          pos.setXYZ(v, ax*gel, ay + .28*Math.sin(sdt*3 - t*1.3 + n), az*gel);
+        }
+        pos.needsUpdate = true;
+        a.mesh.position.y = y0 - .2;
+        a.mesh.rotation.set(.22, putar + t*(n ? -.25 : .35), 0);
+      });
+    }
+  }
 
   function motionSpeed(){ return parseFloat(document.getElementById('speedSelect').value) || 1; }
 
@@ -678,6 +927,8 @@ body.full #stage{width:100%!important;height:75%!important;max-width:none!import
     world.rotation.y = yaw + cx + dYaw;
     world.rotation.x = pitch + cy*.8 + dPitch;
     world.position.y = y;
+    updateAsap(t);
+    updateKosmos(t);
 
     var lit = matKey === 'backlight' && mode !== 'neon';
     var tilt = cl(Math.abs(Math.sin(world.rotation.y))*1.8);
@@ -685,6 +936,7 @@ body.full #stage{width:100%!important;height:75%!important;max-width:none!import
     backGlow.position.y = y;
     glare.position.set(Math.sin(world.rotation.y)*1.5, y + .3, 2.4);
     glare.material.opacity = tilt*.45;
+    applyLed(t);
 
     floorEl.style.transform = 'scale(' + (1 - y*.6).toFixed(3) + ')';
     floorEl.style.opacity = (.5 + .5*s).toFixed(2);
@@ -722,6 +974,7 @@ body.full #stage{width:100%!important;height:75%!important;max-width:none!import
   }
 
   function renderHDCanvas(format, size){
+    if(isStory()) size = Math.min(size, 2160);
     var hdRenderer = new THREE.WebGLRenderer({antialias:true, alpha:true, preserveDrawingBuffer:true});
     hdRenderer.setPixelRatio(1);
     var hasText = (fontKey !== 'none');
@@ -741,8 +994,16 @@ body.full #stage{width:100%!important;height:75%!important;max-width:none!import
     ctx.drawImage(hdRenderer.domElement, 0, 0, size, logoH);
     hdRenderer.dispose();
     paintBrandText(ctx, size);
-    return out;
+    if(!isStory()) return out;
+    var tall = document.createElement('canvas'); tall.width = size; tall.height = storyH(size);
+    var tc = tall.getContext('2d');
+    if(!useTransparent){ tc.fillStyle = isNeon ? '#05060b' : bg.hex; tc.fillRect(0, 0, tall.width, tall.height); }
+    tc.drawImage(out, 0, (tall.height - size) / 2);
+    return tall;
   }
+
+  function isStory(){ return document.getElementById('ratioSelect').value === 'story'; }
+  function storyH(w){ return isStory() ? Math.round(w * 16 / 9) : w; }
 
   function downloadFile(url, filename){
     var a = document.createElement('a'); a.href = url; a.download = filename;
@@ -753,28 +1014,28 @@ body.full #stage{width:100%!important;height:75%!important;max-width:none!import
     var size = parseInt(sizeSelect.value, 10) || 4000;
     var btns = document.querySelectorAll('.dl-btn');
     btns.forEach(function(b){ b.disabled = true; });
-    statusEl.textContent = 'Memproses render ' + size + '×' + size + ' px...';
+    statusEl.textContent = 'Memproses render...';
     setTimeout(function(){
       try {
         var canvasHD = renderHDCanvas(fmt, size);
         var suffix = (mode === 'neon') ? 'neon' : bgKey;
-        var baseName = 'fokus-furniture-' + mode + '-' + matKey + '-' + fontKey + '-w' + fontWeight + '-' + suffix + '-' + size + 'px';
+        var baseName = 'fokus-furniture-' + mode + '-' + matKey + '-' + fontKey + '-w' + fontWeight + '-' + suffix + '-' + size + 'px' + (isStory() ? '-story' : '');
         if(fmt === 'png'){
           canvasHD.toBlob(function(blob){
             var url = URL.createObjectURL(blob); downloadFile(url, baseName + '.png');
             setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
-            statusEl.textContent = 'Selesai: PNG ' + size + '×' + size + ' px.';
+            statusEl.textContent = 'Selesai: PNG ' + canvasHD.width + '×' + canvasHD.height + ' px.';
           }, 'image/png');
         } else if(fmt === 'jpg'){
           downloadFile(canvasHD.toDataURL('image/jpeg', 0.96), baseName + '.jpg');
-          statusEl.textContent = 'Selesai: JPG ' + size + '×' + size + ' px.';
+          statusEl.textContent = 'Selesai: JPG ' + canvasHD.width + '×' + canvasHD.height + ' px.';
         } else if(fmt === 'pdf'){
           var imgData = canvasHD.toDataURL('image/jpeg', 0.95);
-          var mm = Math.round(size * 0.0846667);
-          var pdf = new window.jspdf.jsPDF({ orientation: 'portrait', unit: 'mm', format: [mm, mm] });
-          pdf.addImage(imgData, 'JPEG', 0, 0, mm, mm);
+          var mm = Math.round(canvasHD.width * 0.0846667), mmH = Math.round(canvasHD.height * 0.0846667);
+          var pdf = new window.jspdf.jsPDF({ orientation: 'portrait', unit: 'mm', format: [mm, mmH] });
+          pdf.addImage(imgData, 'JPEG', 0, 0, mm, mmH);
           pdf.save(baseName + '.pdf');
-          statusEl.textContent = 'Selesai: PDF ' + mm + '×' + mm + ' mm (300 DPI).';
+          statusEl.textContent = 'Selesai: PDF ' + mm + '×' + mmH + ' mm (300 DPI).';
         }
       } catch(err){ statusEl.textContent = 'Gagal mengekspor: ' + err.message; }
       finally { btns.forEach(function(b){ b.disabled = false; }); }
@@ -797,7 +1058,8 @@ body.full #stage{width:100%!important;height:75%!important;max-width:none!import
     var totalFrames = Math.round(durationSec * fps);
 
     var recCanvas = document.createElement('canvas');
-    recCanvas.width = recSize; recCanvas.height = recSize;
+    var outH = storyH(recSize), offY = (outH - recSize) / 2;
+    recCanvas.width = recSize; recCanvas.height = outH;
     var ctx = recCanvas.getContext('2d');
 
     var vidRenderer = new THREE.WebGLRenderer({antialias:true, alpha:false, preserveDrawingBuffer:true});
@@ -809,6 +1071,12 @@ body.full #stage{width:100%!important;height:75%!important;max-width:none!import
     var bgHex = isNeon ? '#05060b' : bg.hex;
     vidRenderer.setClearColor(new THREE.Color(bgHex), 1);
 
+    if(!window.MediaRecorder || !recCanvas.captureStream){
+      statusEl.textContent = 'Browser ini tidak bisa merekam video. Buka di Chrome atau Safari terbaru.';
+      vidRenderer.dispose(); paused = wasPaused;
+      btns.forEach(function(b){ b.disabled = false; });
+      return;
+    }
     var stream = recCanvas.captureStream(fps);
     var track = stream.getVideoTracks()[0];
     var mimeTypes = ['video/mp4;codecs=avc1.42E01E', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
@@ -850,9 +1118,11 @@ body.full #stage{width:100%!important;height:75%!important;max-width:none!import
       vidRenderer.render(scene, camera);
 
       ctx.fillStyle = bgHex;
-      ctx.fillRect(0, 0, recSize, recSize);
+      ctx.fillRect(0, 0, recSize, outH);
+      ctx.save(); ctx.translate(0, offY);
       ctx.drawImage(vidRenderer.domElement, 0, 0, recSize, logoH);
       paintBrandText(ctx, recSize);
+      ctx.restore();
       if(track && typeof track.requestFrame === 'function') track.requestFrame();
 
       idx++;
@@ -868,7 +1138,16 @@ body.full #stage{width:100%!important;height:75%!important;max-width:none!import
   }
 
   // ===== EXPORT GIF LOOP SEMPURNA =====
+  var gifWorkerUrl = null;
   function exportGif(){
+    if(!gifWorkerUrl){
+      statusEl.textContent = 'Menyiapkan GIF...';
+      fetch('https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.worker.js')
+        .then(function(r){ if(!r.ok) throw new Error(); return r.text(); })
+        .then(function(code){ gifWorkerUrl = URL.createObjectURL(new Blob([code], {type:'application/javascript'})); exportGif(); })
+        .catch(function(){ statusEl.textContent = 'Gagal memuat pembuat GIF. Cek koneksi internet.'; });
+      return;
+    }
     if(typeof GIF === 'undefined'){ statusEl.textContent = 'Library GIF belum termuat.'; return; }
     var wasPaused = paused; paused = true;
     var btns = document.querySelectorAll('.dl-btn');
@@ -878,7 +1157,8 @@ body.full #stage{width:100%!important;height:75%!important;max-width:none!import
     var totalFrames = Math.min(48, Math.max(20, Math.round(durationSec * 5)));
     var delayMs = Math.round((durationSec * 1000) / totalFrames);
 
-    var tmp = document.createElement('canvas'); tmp.width = gifSize; tmp.height = gifSize;
+    var tmp = document.createElement('canvas'); var gifH = storyH(gifSize), gifY = (gifH - gifSize) / 2;
+    tmp.width = gifSize; tmp.height = gifH;
     var ctx = tmp.getContext('2d');
     var gifRenderer = new THREE.WebGLRenderer({antialias:true, alpha:false, preserveDrawingBuffer:true});
     gifRenderer.setPixelRatio(1);
@@ -891,17 +1171,19 @@ body.full #stage{width:100%!important;height:75%!important;max-width:none!import
     camera.aspect = gifSize / logoH; camera.updateProjectionMatrix();
 
     var gif = new GIF({
-      workers: 2, quality: 10, width: gifSize, height: gifSize,
-      workerScript: 'https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.worker.js'
+      workers: 2, quality: 10, width: gifSize, height: gifH,
+      workerScript: gifWorkerUrl
     });
 
     for(var i = 0; i < totalFrames; i++){
       var t = (i / totalFrames) * durationSec;
       updateSceneAtTime(t * motionSpeed());
       gifRenderer.render(scene, camera);
-      ctx.fillStyle = bgHex; ctx.fillRect(0, 0, gifSize, gifSize);
+      ctx.fillStyle = bgHex; ctx.fillRect(0, 0, gifSize, gifH);
+      ctx.save(); ctx.translate(0, gifY);
       ctx.drawImage(gifRenderer.domElement, 0, 0, gifSize, logoH);
       paintBrandText(ctx, gifSize);
+      ctx.restore();
       gif.addFrame(ctx, { copy: true, delay: delayMs });
     }
 
