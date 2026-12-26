@@ -1206,5 +1206,131 @@ body.full #stage{width:100%!important;height:75%!important;max-width:none!import
   document.getElementById('dlGifBtn').addEventListener('click', exportGif);
 })();
 </script>
+
+<section id="sablon">
+<style>
+body.full #sablon{display:none}
+#sablon{width:min(94vw,640px);margin-top:24px}
+#sablon h2{font-size:18px;margin:0 0 4px}
+#sablon p{font-size:12px;color:var(--muted);margin:0 0 10px}
+.sb-bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.sb-bar label,.sb-card label{font-size:12px;display:flex;gap:6px;align-items:center}
+#sablon input{font:inherit;font-size:12.5px;padding:6px;border:1px solid var(--border);border-radius:5px;background:var(--bg);color:var(--ink)}
+#sablon h3{font-size:14px;margin:16px 0 8px}
+.sb-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.sb-card{border:1px solid var(--border);border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:6px}
+.sb-card svg{width:100%;height:auto}
+.sb-card strong{font-size:12.5px}
+.sb-row{display:flex;gap:6px}
+</style>
+<h2>Desain sablon kaos</h2>
+<p>Satu warna (1 screen), tanpa gradasi. Unduhan hanya desainnya, latar transparan.</p>
+<div class="sb-bar">
+  <label>Kaos <select id="sbShirt"><option value="#171717">Hitam</option><option value="#f7f7f5">Putih</option><option value="#1d2a47">Navy</option><option value="#8d8f91">Abu</option><option value="#e8dcc4">Krem</option></select></label>
+  <label>Tinta <select id="sbInk"><option value="#ffffff">Putih</option><option value="#111111">Hitam</option><option value="#c9a227">Emas</option><option value="#c62828">Merah</option></select></label>
+  <label>Font <select id="sbFont"></select></label>
+  <label>Slogan <input id="sbTag" maxlength="28" value="FOKUS PADA DETAIL"></label>
+</div>
+<p id="sbMsg" role="status"></p>
+<h3>Kaos depan</h3><div class="sb-grid" id="sbFront"></div>
+<h3>Kaos belakang</h3><div class="sb-grid" id="sbBack"></div>
+<script src="https://cdn.jsdelivr.net/npm/opentype.js@1.3.4/dist/opentype.min.js"></script>
+<script>
+(function(){
+// Font asli; huruf diubah menjadi outline vektor dengan opentype.js
+// [nama, paket, berat, perkiraan tebal garis tertipis terhadap tinggi huruf]
+var F=[['Montserrat (modern)','montserrat',700,.17],['Jost (geometris bersih)','jost',600,.15],['Oswald (ramping tinggi)','oswald',500,.16],['Cormorant (elegan)','cormorant-garamond',700,.06],['Cinzel (klasik mewah)','cinzel',600,.08],['Libre Baskerville (serif hangat)','libre-baskerville',700,.08]];
+var ink='#fff',font=null,cur=F[0],cache={};
+function glyphs(s,h){
+  var up=font.unitsPerEm,cap=-font.charToGlyph('H').getPath(0,0,up).getBoundingBox().y1,fs=h*up/cap;
+  return s.split('').map(function(c){var g=font.charToGlyph(c);return{g:g,fs:fs,w:g.advanceWidth*fs/up}});
+}
+function shape(o,x,y,tf){return '<path fill="'+ink+'"'+(tf?' transform="'+tf+'"':'')+' d="'+o.g.getPath(x,y,o.fs).toPathData(2)+'"/>'}
+// teks rata tengah: h = tinggi huruf kapital, gap = jarak antarhuruf
+function text(s,cx,y,h,t,gap,maxW){
+  var l=glyphs(s,h),w=l.reduce(function(n,o){return n+o.w},0)+(s.length-1)*gap*.8;
+  var k=Math.min(1,(maxW||980)/w),x=cx-w/2,o='';
+  l.forEach(function(g){o+=shape(g,x,y+h);x+=g.w+gap*.8});
+  return '<g transform="translate('+cx+' '+(y+h/2)+') scale('+k+') translate('+-cx+' '+-(y+h/2)+')">'+o+'</g>';
+}
+function arc(s,r,h,maxDeg,bottom){
+  var l=glyphs(s,h),gap=h*.28,deg=180/Math.PI;
+  var total=(l.reduce(function(n,o){return n+o.w+gap},-gap))/r*deg,k=Math.min(1,maxDeg/total),a=-total*k/2,o='';
+  l.forEach(function(g){var w=g.w*k;g.fs*=k;var mid=a+w/2/r*deg;
+    o+=shape(g,-w/2,bottom?r+h*k/2:-r+h*k/2,'translate(500 500) rotate('+(bottom?-mid:mid)+')');a+=(w+gap*k)/r*deg});
+  return o;
+}
+function mark(x,y,size){
+  return '<path fill="'+ink+'" fill-rule="evenodd" transform="translate('+x+' '+y+') scale('+size/337+')" d="M12 0H325Q337 0 337 12V325Q337 337 325 337H12Q0 337 0 325V12Q0 0 12 0ZM47 42H320L243 120H140V195H167L47 313Z"/>';
+}
+function bar(x,y,w,h){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+ink+'"/>'}
+// [nama, belakang?, lebar cm, posisi atas cm, lebar viewBox, tinggi, gambar, tebal garis tertipis]
+var D=[
+ ['Dada kiri: ikon + nama',0,9,23,1000,1090,function(){return mark(200,0,600)+text('FOKUS',500,690,190,48,65)+text('FURNITURE',500,970,90,26,42)},90],
+ ['Dada kiri: mendatar',0,12,24,1400,400,function(){return mark(0,0,400)+text('FOKUS',920,45,190,48,60)+text('FURNITURE',920,285,85,26,40)},85],
+ ['Tengah dada: teks saja',0,26,27,1000,500,function(){return text('FOKUS',500,25,250,66,50)+bar(30,340,940,22)+text('FURNITURE',500,405,85,24,42,930)},85],
+ ['Ikon besar + slogan',1,28,20,1000,1220,function(t){return mark(180,0,640)+text('FOKUS',500,720,190,52,65)+text('FURNITURE',500,965,90,27,42)+bar(380,1100,240,14)+text(t,500,1160,50,13,22,960)},50],
+ ['Emblem melingkar',1,28,19,1000,1000,function(t){return '<g fill="none" stroke="'+ink+'"><circle cx="500" cy="500" r="486" stroke-width="22"/><circle cx="500" cy="500" r="305" stroke-width="12"/></g>'+mark(350,350,300)+arc('FOKUS FURNITURE',395,88,170)+arc(t,395,56,150,true)},56],
+ ['Tipografi bertumpuk',1,30,18,1000,1130,function(t){return text('FO',500,30,400,120,100)+text('KUS',500,520,400,120,70)+bar(0,1000,1000,22)+text(t,500,1070,55,15,24,980)},55],
+ ['Dada kiri: ikon saja',0,7,24,1000,1000,function(){return mark(0,0,1000)},0],
+ ['Dada kiri: emblem bulat',0,10,23,1000,1000,function(t){return D[4][6](t)},56],
+ ['Tengah dada: diapit garis',0,24,26,1000,500,function(){return bar(0,0,1000,18)+text('FOKUS',500,90,210,0,80)+text('FURNITURE',500,360,70,0,60)+bar(0,482,1000,18)},70],
+ ['Punggung atas: kecil',1,12,13,1000,760,function(){return mark(330,0,340)+text('FOKUS',500,430,150,0,70)+text('FURNITURE',500,650,80,0,45)},80],
+ ['Bingkai label',1,27,19,1000,1250,function(t){return '<rect x="15" y="15" width="970" height="1220" fill="none" stroke="'+ink+'" stroke-width="30"/>'+mark(300,110,400)+text('FOKUS',500,620,180,0,65,840)+text('FURNITURE',500,870,85,0,45,840)+bar(100,1030,800,12)+text(t,500,1100,55,0,18,820)},55],
+ ['Slogan besar',1,28,18,1000,1250,function(t){var w=t.split(' ').filter(Boolean).slice(0,4),o='',y=0;w.forEach(function(x){o+=text(x,500,y,200,0,35,1000);y+=260});return o+bar(0,y+20,1000,16)+mark(0,y+90,120)+text('FOKUS FURNITURE',575,y+120,60,0,18,830)},60]
+];
+var $=function(i){return document.getElementById(i)},size=D.map(function(d){return d[2]});
+function tag(){return $('sbTag').value.toUpperCase()}
+function art(i){var d=D[i];ink=$('sbInk').value;return d[6](tag())}
+function preview(i){
+  var d=D[i],w=size[i],h=w*d[5]/d[4],left=d[2]<15&&!d[1];
+  var x=left?48-w/2:40-w/2,neck=d[1]?'Q40 10 31 5':'Q40 19 31 5';
+  return '<svg viewBox="0 0 80 82" role="img" aria-label="'+d[0]+'"><path fill="'+$('sbShirt').value+'" stroke="#777" stroke-width=".3" d="M31 5L16 9L3 25L13 33L18 28V79H62V28L67 33L77 25L64 9L49 5'+neck+'Z"/><svg x="'+x+'" y="'+d[3]+'" width="'+w+'" height="'+h+'" viewBox="0 0 '+d[4]+' '+d[5]+'" overflow="visible">'+art(i)+'</svg></svg>';
+}
+function note(i){var mm=D[i][7]*cur[3]/D[i][4]*size[i]*10;return !D[i][7]?'Tanpa huruf':'Perkiraan garis huruf tertipis '+mm.toFixed(1)+' mm'+(mm<1?' (terlalu tipis, perbesar)':'')}
+function file(i,wAttr,hAttr){var d=D[i],p=40;return '<svg xmlns="http://www.w3.org/2000/svg" width="'+wAttr+'" height="'+hAttr+'" viewBox="'+-p+' '+-p+' '+(d[4]+2*p)+' '+(d[5]+2*p)+'">'+art(i)+'</svg>'}
+function save(blob,name){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},4000)}
+// sisipkan info 300 DPI ke PNG
+function dpi(buf){
+  var b=new Uint8Array(buf),c=new Uint8Array(21),v=new DataView(c.buffer),crc=-1;
+  v.setUint32(0,9);c.set([112,72,89,115],4);v.setUint32(8,11811);v.setUint32(12,11811);c[16]=1;
+  for(var i=4;i<17;i++){crc^=c[i];for(var k=0;k<8;k++)crc=(crc>>>1)^(0xEDB88320&-(crc&1))}
+  v.setUint32(17,~crc>>>0);
+  return new Blob([b.subarray(0,33),c,b.subarray(33)],{type:'image/png'});
+}
+function download(i,fmt){
+  if(!font)return;
+  var d=D[i],p=80,cmW=size[i]*(d[4]+p)/d[4],cmH=size[i]*(d[5]+p)/d[4],name='fokus-sablon-'+(d[1]?'belakang':'depan')+'-'+(i+1)+'-'+size[i]+'cm.'+fmt;
+  if(fmt==='svg')return save(new Blob([file(i,cmW+'cm',cmH+'cm')],{type:'image/svg+xml'}),name);
+  var W=Math.round(cmW/2.54*300),H=Math.round(cmH/2.54*300),img=new Image();
+  img.onload=function(){var c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').drawImage(img,0,0,W,H);
+    c.toBlob(function(bl){bl.arrayBuffer().then(function(a){save(dpi(a),name)})})};
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(file(i,W,H));
+}
+D.forEach(function(d,i){
+  var el=document.createElement('div');el.className='sb-card';
+  el.innerHTML='<div></div><strong>'+d[0]+'</strong><label>Lebar <input type="number" min="5" max="35" value="'+d[2]+'" style="width:60px"> cm</label><p></p><div class="sb-row"><button type="button" class="dl-btn" data-f="svg">SVG</button><button type="button" class="dl-btn" data-f="png">PNG 300 DPI</button></div>';
+  $(d[1]?'sbBack':'sbFront').appendChild(el);
+  el.querySelector('input').onchange=function(){size[i]=Math.min(35,Math.max(5,+this.value||d[2]));this.value=size[i];draw()};
+  el.querySelectorAll('button').forEach(function(b){b.onclick=function(){download(i,b.dataset.f)}});
+  d.el=el;
+});
+function draw(){if(!font)return;D.forEach(function(d,i){d.el.firstChild.innerHTML=preview(i);d.el.querySelector('p').textContent=note(i)})}
+$('sbShirt').onchange=function(){$('sbInk').value=(this.value==='#f7f7f5'||this.value==='#e8dcc4'||this.value==='#8d8f91')?'#111111':'#ffffff';draw()};
+$('sbInk').onchange=$('sbTag').oninput=draw;
+F.forEach(function(f,i){$('sbFont').add(new Option(f[0],i))});
+function load(){
+  var f=F[$('sbFont').value],url='https://cdn.jsdelivr.net/npm/@fontsource/'+f[1]+'@5.0.0/files/'+f[1]+'-latin-'+f[2]+'-normal.woff';
+  font=null;$('sbMsg').textContent='Memuat font…';
+  D.forEach(function(d){d.el.firstChild.innerHTML=''});
+  (cache[url]?Promise.resolve(cache[url]):fetch(url).then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(function(a){return cache[url]=opentype.parse(a)}))
+  .then(function(x){if(f!==F[$('sbFont').value])return;font=x;cur=f;$('sbMsg').textContent='';draw()})
+  .catch(function(){$('sbMsg').textContent='Font gagal dimuat. Cek internet, lalu pilih ulang.'});
+}
+$('sbFont').onchange=load;
+load();
+})();
+</script>
+</section>
 </body>
 </html>
