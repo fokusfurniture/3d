@@ -796,183 +796,121 @@ const MODEL_MESHES = [{"id":0,"name":"[Color M00]","color":[0.92,0.9,0.87,1.0],"
     while (g.children.length > 0) g.remove(g.children[0]);
   }
 
-  // --- RUANG 1 (Utama / Tangga: clean floor area X=-2.50..1.65, Z=4.85..8.80) ---
+  // Denah: R1 x -2.7..1.78 (tangga di barat), z 4.68..9.02; bukaan di dinding utara & selatan
+  // R2 x -3.98..-1.67; jendela barat, pintu di selatan
+  // R3 x 1.02..3.98; jendela penuh timur (z < -7.3), pintu di selatan
+  function tv(g, x, z) { g.add(box(0.05, 0.72, 1.25, 0x14161a, x, 0.8, z, 0.2, 0.3)); }
+  function table(g, x, z, r, h = 0.38) { g.add(cyl(r, r * 0.85, h, 0xb99a74, x, 0.02, z, 28, 0.5)); }
   function buildR1(opt) {
     clearRoom('r1');
     const g = roomGroups.r1;
-    if (opt === 'japandi') {
-      makeRug(g, 2.7, 2.1, 0xd8cfc2, -0.35, 6.85);
-      // L-shape sofa facing east/TV
-      makeSofa(g, -1.55, 6.85, Math.PI / 2, 0xe8e1d5, 2.3);
-      g.add(box(0.75, 0.34, 0.92, 0xe8e1d5, -0.95, 0.06, 7.62, 0.92));
-      // Coffee table travertine
-      g.add(cyl(0.46, 0.42, 0.34, 0xd6cab9, -0.35, 0.04, 6.72, 24, 0.65));
-      // TV Console along east wall (X=1.45)
-      cabinet(g, 1.38, 6.85, -Math.PI / 2, 2.2, 0.48, 0.42, 0x9b6d46, 4, 1);
-      g.add(box(0.06, 0.78, 1.38, 0x16181c, 1.46, 0.66, 6.85, 0.25, 0.3));
-      // Plants & floor lamp
-      plant(g, 1.25, 5.25, 1.15);
-      plant(g, -2.05, 5.20, 0.95);
-      addLamp(g, -1.75, 1.65, 5.45, 0xffd29d, 1.1, 6.5, true, true);
-    } else if (opt === 'dining') {
-      makeRug(g, 3.0, 2.3, 0xc9c2b5, -0.35, 6.85);
-      // Solid oak dining table
-      g.add(box(1.9, 0.07, 1.0, 0x9a6a42, -0.35, 0.72, 6.85, 0.62));
-      [[-1.15, 6.45], [0.45, 6.45], [-1.15, 7.25], [0.45, 7.25]].forEach(([lx, lz]) => {
-        g.add(cyl(0.04, 0.03, 0.72, 0x6f4a2d, lx, 0, lz, 10, 0.7));
-      });
-      // 6 dining chairs
-      [-0.95, -0.35, 0.25].forEach(cx => {
-        makeChair(g, cx, 6.08, 0, 0xded6c8, 0x6f4a2d);
-        makeChair(g, cx, 7.62, Math.PI, 0xded6c8, 0x6f4a2d);
-      });
-      // Credenza / Mini bar along east wall
-      cabinet(g, 1.38, 6.85, -Math.PI / 2, 2.3, 0.85, 0.48, 0x875c3a, 4, 1);
-      g.add(box(0.42, 0.12, 0.7, 0xd8c8b6, 1.38, 0.85, 6.35, 0.4));
-      plant(g, 1.28, 8.45, 1.1);
-      addLamp(g, -0.35, 1.95, 6.85, 0xffcc88, 1.25, 7.0, true, false);
-    } else if (opt === 'lounge') {
-      makeRug(g, 2.8, 2.3, 0xbab7b2, -0.35, 6.85);
-      // Modular charcoal sofa
-      makeSofa(g, -0.35, 7.95, Math.PI, 0x454a52, 2.5);
-      // 2 terracotta armchairs
-      makeChair(g, -1.65, 6.25, 0.7, 0xc97453, 0x22252a);
-      makeChair(g, 0.85, 6.25, -0.7, 0xc97453, 0x22252a);
-      // Black glass coffee table
-      g.add(box(1.15, 0.05, 0.72, 0x1a1e24, -0.35, 0.36, 6.75, 0.18, 0.5));
-      g.add(box(0.95, 0.36, 0.52, 0x2d323b, -0.35, 0.0, 6.75, 0.5, 0.4));
-      // Bookshelf on east wall
-      makeBookshelf(g, 1.42, 6.85, -Math.PI / 2, 1.7, 1.9, 0.34, 0x5c4331);
-      plant(g, -2.05, 8.2, 1.1);
-      addLamp(g, 1.05, 1.65, 8.1, 0xffd5a2, 1.15, 6.5, true, true);
-    } else if (opt === 'family') {
-      makeRug(g, 2.8, 2.4, 0xd5cbbb, -0.35, 6.85);
-      makeSofa(g, -1.6, 6.85, Math.PI / 2, 0x8c9a88, 2.4);
-      makeSofa(g, -0.5, 8.2, Math.PI, 0x8c9a88, 1.6);
-      cabinet(g, 1.45, 6.85, -Math.PI / 2, 2.8, 0.5, 0.45, 0xa8784e, 4, 1);
-      cabinet(g, 1.56, 5.85, -Math.PI / 2, 0.7, 2.1, 0.3, 0xece7de, 2, 0);
-      cabinet(g, 1.56, 7.85, -Math.PI / 2, 0.7, 2.1, 0.3, 0xece7de, 2, 0);
-      g.add(box(0.05, 0.78, 1.25, 0x14161a, 1.5, 0.65, 6.85, 0.2, 0.3));
-      g.add(box(0.6, 0.3, 1.0, 0xa8784e, -0.35, 0.02, 6.85, 0.6));
-    } else if (opt === 'library') {
-      makeRug(g, 2.6, 2.2, 0xc7a98d, -0.35, 6.85);
-      makeBookshelf(g, 1.45, 6.3, -Math.PI / 2, 1.7, 2.1, 0.34, 0x7d5738);
-      cabinet(g, 1.4, 7.95, -Math.PI / 2, 1.2, 0.8, 0.45, 0x7d5738, 2, 1);
-      makeSofa(g, -1.55, 6.85, Math.PI / 2, 0xe9dfcf, 2.1);
-      g.add(cyl(0.4, 0.34, 0.36, 0x8a6140, -0.35, 0.02, 6.85, 28, 0.5));
-      addLamp(g, -1.8, 1.6, 8.4, 0xffd29d, 1.1, 6, true, true);
+    if (opt !== 'dining') {
+      makeRug(g, 2.3, 2.5, 0xd8cfc2, -1.0, 6.85);
+      makeSofa(g, -2.18, 6.75, Math.PI / 2, { japandi: 0xe8e1d5, lounge: 0x454a52, family: 0x8c9a88, library: 0xe9dfcf }[opt], 2.3);
+      table(g, -0.8, 6.75, 0.4);
     }
+    if (opt === 'japandi') {
+      cabinet(g, 1.53, 6.75, -Math.PI / 2, 2.3, 0.48, 0.45, 0x9b6d46, 4, 1); tv(g, 1.73, 6.75);
+      plant(g, 1.45, 5.05, 1.1); plant(g, 1.45, 8.6, 0.9);
+    } else if (opt === 'dining') {
+      makeRug(g, 2.5, 2.2, 0xc9c2b5, -0.55, 6.85);
+      g.add(box(1.7, 0.06, 0.9, 0x9a6a42, -0.55, 0.72, 6.85, 0.6));
+      [-1.3, 0.2].forEach(x => [6.5, 7.2].forEach(z => g.add(cyl(0.04, 0.03, 0.72, 0x6f4a2d, x, 0, z, 10, 0.7))));
+      [-1.1, -0.55, 0].forEach(x => { makeChair(g, x, 6.25, 0); makeChair(g, x, 7.45, Math.PI); });
+      cabinet(g, 1.51, 6.85, -Math.PI / 2, 2.4, 0.85, 0.48, 0x875c3a, 4, 1);
+      plant(g, -2.35, 8.6, 1.0);
+      addLamp(g, -0.55, 1.95, 6.85, 0xffcc88, 1.2, 7, true, false);
+    } else if (opt === 'lounge') {
+      makeChair(g, -0.75, 5.65, 0.25, 0xc97453, 0x22252a);
+      makeChair(g, -0.75, 7.95, Math.PI - 0.25, 0xc97453, 0x22252a);
+      cabinet(g, 1.53, 6.75, -Math.PI / 2, 2.0, 0.5, 0.45, 0x5c4331, 4, 0); tv(g, 1.73, 6.75);
+    } else if (opt === 'family') {
+      g.add(soft(0.9, 0.42, 0.65, 0x8c9a88, -1.45, 0, 7.6));
+      cabinet(g, 1.53, 6.85, -Math.PI / 2, 2.6, 0.48, 0.45, 0xa8784e, 4, 1); tv(g, 1.73, 6.85);
+      cabinet(g, 1.58, 5.1, -Math.PI / 2, 0.65, 2.1, 0.35, 0xece7de, 2, 0);
+      cabinet(g, 1.58, 8.6, -Math.PI / 2, 0.65, 2.1, 0.35, 0xece7de, 2, 0);
+    } else if (opt === 'library') {
+      makeBookshelf(g, 1.59, 6.2, -Math.PI / 2, 1.8, 2.1, 0.34, 0x7d5738);
+      cabinet(g, 1.53, 7.95, -Math.PI / 2, 1.3, 0.8, 0.45, 0x7d5738, 2, 1);
+    }
+    if (opt !== 'dining') addLamp(g, -2.35, 1.6, 8.55, 0xffd29d, 1.1, 6.5, true, true);
     applyLightLevels();
   }
 
-  // --- RUANG 2 (Paviliun Kiri: X=-3.95..-1.68, Z=-8.90..-5.55, door at X=-2.61..-1.69, Z=-9.07) ---
   function buildR2(opt) {
     clearRoom('r2');
     const g = roomGroups.r2;
     if (opt === 'bedroom') {
-      makeRug(g, 1.6, 2.1, 0xdfd8cd, -2.78, -6.95);
-      makeBed(g, -3.22, -6.68, 0, 1.2, 1.95, 0xf5f2ec, 0x8ea396);
-      // Nightstand + lamp
-      cabinet(g, -2.28, -5.85, Math.PI, 0.42, 0.46, 0.42, 0x9b6d46, 0, 2);
-      addLamp(g, -2.28, 0.62, -5.85, 0xffd29d, 0.9, 4.5, true, false);
-      // Slim tall wardrobe along right wall
-      cabinet(g, -1.96, -7.25, -Math.PI / 2, 1.15, 2.1, 0.5, 0xded6c9, 3, 0);
-      plant(g, -3.55, -8.35, 0.85);
+      makeBed(g, -3.35, -6.54, Math.PI, 1.1, 1.95, 0xf5f2ec, 0x8ea396);
+      cabinet(g, -2.45, -5.71, Math.PI, 0.42, 0.46, 0.42, 0x9b6e46, 0, 2);
+      cabinet(g, -1.91, -7.3, -Math.PI / 2, 1.15, 2.1, 0.45, 0xded6c9, 2, 0);
+      addLamp(g, -2.45, 0.62, -5.71, 0xffd29d, 0.9, 4.5, true, false);
     } else if (opt === 'office') {
-      // Desk facing west window
-      g.add(box(0.68, 0.05, 1.65, 0xa8784e, -3.48, 0.73, -6.65, 0.62));
-      g.add(box(0.58, 0.73, 0.06, 0x262a30, -3.48, 0, -7.42, 0.5, 0.4));
-      g.add(box(0.58, 0.73, 0.06, 0x262a30, -3.48, 0, -5.88, 0.5, 0.4));
-      // Monitor & laptop
-      g.add(box(0.05, 0.36, 0.62, 0x191c22, -3.62, 0.86, -6.65, 0.25, 0.4));
-      g.add(box(0.14, 0.08, 0.16, 0x2d3138, -3.62, 0.78, -6.65, 0.3, 0.5));
-      // Ergonomic chair
-      makeChair(g, -2.72, -6.65, -Math.PI / 2, 0x3b444f, 0x1c1f24);
-      // Vertical bookshelf along north/back wall
-      makeBookshelf(g, -2.8, -5.75, 0, 1.5, 1.95, 0.34, 0x8f6641);
-      plant(g, -3.45, -8.35, 0.9);
-      addLamp(g, -3.48, 1.05, -6.0, 0xffe4b8, 0.95, 4.5, true, false);
+      g.add(box(0.6, 0.05, 1.5, 0xa8784e, -3.65, 0.73, -7.3, 0.55));
+      [-8.0, -6.6].forEach(z => g.add(box(0.52, 0.73, 0.04, 0x262a30, -3.65, 0, z, 0.5, 0.4)));
+      g.add(box(0.05, 0.34, 0.6, 0x191c22, -3.82, 0.86, -7.3, 0.25, 0.4));
+      makeChair(g, -3.05, -7.3, -Math.PI / 2, 0x3b444f, 0x1c1f24);
+      makeBookshelf(g, -2.8, -5.66, Math.PI, 1.6, 1.95, 0.34, 0x8f6641);
+      cabinet(g, -1.89, -6.8, -Math.PI / 2, 1.1, 0.75, 0.4, 0x8f6641, 2, 1);
+      addLamp(g, -3.7, 1.05, -6.8, 0xffe4b8, 0.95, 4.5, true, false);
     } else if (opt === 'reading') {
-      makeRug(g, 1.8, 2.2, 0xd9cfc0, -2.82, -6.85);
-      // Daybed / Lounger
-      g.add(box(0.95, 0.34, 1.85, 0x8a6140, -3.35, 0.04, -6.65, 0.7));
-      g.add(box(0.9, 0.16, 1.78, 0xd38866, -3.35, 0.38, -6.65, 0.92));
-      g.add(box(0.24, 0.26, 0.76, 0xf2ece2, -3.35, 0.54, -5.92, 0.92));
-      // Full-height bookshelf on east wall
-      makeBookshelf(g, -1.92, -6.75, -Math.PI / 2, 1.5, 2.0, 0.34, 0x7d5738);
-      // Side table + floor lamp
-      g.add(cyl(0.24, 0.22, 0.50, 0xdfd4c6, -2.65, 0, -6.10, 16, 0.65));
-      addLamp(g, -2.65, 1.55, -7.85, 0xffd29d, 1.0, 4.5, true, true);
-      plant(g, -3.55, -8.35, 0.85);
+      g.add(box(1.85, 0.3, 0.85, 0x8a6140, -3.0, 0.04, -5.94, 0.6));
+      g.add(soft(1.8, 0.16, 0.8, 0xd38866, -3.0, 0.34, -5.94));
+      g.add(soft(0.3, 0.3, 0.7, 0xf2ece2, -3.75, 0.5, -5.94));
+      makeBookshelf(g, -1.85, -7.25, -Math.PI / 2, 1.4, 2.0, 0.34, 0x7d5738);
+      table(g, -3.55, -7.0, 0.24, 0.5);
+      addLamp(g, -3.65, 1.55, -8.55, 0xffd29d, 1.0, 4.5, true, true);
     } else if (opt === 'guest') {
-      makeSofa(g, -3.42, -6.9, Math.PI / 2, 0x66788a, 1.9);
-      cabinet(g, -1.96, -7.4, -Math.PI / 2, 1.0, 2.1, 0.5, 0xe3dbce, 2, 0);
-      cabinet(g, -2.8, -5.8, Math.PI, 1.2, 0.7, 0.42, 0x9b6e46, 0, 3);
-      addLamp(g, -2.4, 0.95, -5.8, 0xffd29d, 0.9, 4.5);
+      makeSofa(g, -2.85, -5.93, Math.PI, 0x66788a, 1.9);
+      cabinet(g, -1.93, -7.35, -Math.PI / 2, 1.0, 2.1, 0.48, 0xe3dbce, 2, 0);
+      cabinet(g, -3.75, -7.5, Math.PI / 2, 1.2, 0.6, 0.42, 0x9b6e46, 0, 2);
+      addLamp(g, -3.75, 0.82, -7.5, 0xffd29d, 0.9, 4.5);
     } else if (opt === 'walkin') {
-      cabinet(g, -3.62, -7.1, Math.PI / 2, 2.4, 2.25, 0.55, 0xd9cfbf, 5, 0);
-      cabinet(g, -2.5, -5.8, Math.PI, 1.1, 0.76, 0.45, 0xa8784e, 0, 3);
-      g.add(box(0.7, 0.9, 0.03, 0xbfd3da, -2.5, 0.9, -5.6, 0.05, 0.9));
-      g.add(soft(0.55, 0.42, 0.38, 0xc9b7a3, -2.5, 0, -6.45));
-      addLamp(g, -2.6, 2.0, -6.9, 0xfff0d8, 1.0, 4.5);
+      cabinet(g, -1.93, -6.85, -Math.PI / 2, 2.6, 2.25, 0.5, 0xd9cfbf, 5, 0);
+      cabinet(g, -3.35, -5.72, Math.PI, 1.1, 0.76, 0.45, 0xa8784e, 0, 3);
+      g.add(box(0.7, 0.9, 0.03, 0xbfd3da, -3.35, 0.9, -5.5, 0.05, 0.9));
+      g.add(soft(0.55, 0.42, 0.38, 0xc9b7a3, -3.35, 0, -6.25));
+      addLamp(g, -3.0, 2.0, -6.9, 0xfff0d8, 1.0, 4.5);
     }
     applyLightLevels();
   }
 
-  // --- RUANG 3 (Paviliun Kanan: X=1.04..3.95, Z=-8.95..-5.52, door at X=2.03..2.94, Z=-9.12) ---
   function buildR3(opt) {
     clearRoom('r3');
     const g = roomGroups.r3;
+    const stand = x => { cabinet(g, x, -5.73, Math.PI, 0.42, 0.48, 0.42, 0x8f6641, 0, 2); addLamp(g, x, 0.64, -5.73, 0xffd29d, 0.85, 4.5, true, false); };
     if (opt === 'master') {
-      makeRug(g, 2.25, 2.25, 0xdcd3c6, 2.48, -6.75);
-      makeBed(g, 2.48, -6.68, 0, 1.6, 2.0, 0xf7f5f0, 0x7a8fa3);
-      // 2 symmetric nightstands + warm lamps
-      cabinet(g, 1.38, -5.85, Math.PI, 0.45, 0.48, 0.44, 0x8f6641, 0, 2);
-      cabinet(g, 3.58, -5.85, Math.PI, 0.45, 0.48, 0.44, 0x8f6641, 0, 2);
-      addLamp(g, 1.38, 0.64, -5.85, 0xffd29d, 0.85, 4.5, true, false);
-      addLamp(g, 3.58, 0.64, -5.85, 0xffd29d, 0.85, 4.5, true, false);
-      // Built-in wardrobe along west wall
-      cabinet(g, 1.32, -7.85, Math.PI / 2, 1.6, 2.15, 0.52, 0xe8e2d8, 4, 0);
-      plant(g, 3.58, -8.35, 0.9);
+      makeRug(g, 2.2, 1.8, 0xdcd3c6, 2.5, -7.0);
+      makeBed(g, 2.5, -6.6, Math.PI, 1.6, 2.0, 0xf7f5f0, 0x7a8fa3);
+      stand(1.38); stand(3.62);
+      cabinet(g, 1.3, -8.3, Math.PI / 2, 1.3, 2.15, 0.52, 0xe8e2d8, 3, 0);
     } else if (opt === 'tv') {
-      makeRug(g, 2.1, 2.2, 0xcac3b7, 2.52, -6.95);
-      makeSofa(g, 1.62, -6.95, Math.PI / 2, 0x5c6873, 2.15);
-      // Coffee table
-      g.add(cyl(0.42, 0.38, 0.34, 0xc8a986, 2.48, 0, -6.95, 22, 0.65));
-      // TV console along east wall
-      cabinet(g, 3.68, -6.95, -Math.PI / 2, 1.65, 0.48, 0.4, 0x8f6540, 3, 1);
-      g.add(box(0.06, 0.72, 1.24, 0x16181c, 3.66, 0.62, -6.95, 0.25, 0.3));
-      plant(g, 3.55, -5.85, 0.95);
-      addLamp(g, 1.52, 1.60, -5.95, 0xffd29d, 1.0, 5.0, true, true);
+      makeRug(g, 1.9, 2.0, 0xcac3b7, 2.4, -6.7);
+      makeSofa(g, 1.47, -6.8, Math.PI / 2, 0x5c6873, 2.1);
+      table(g, 2.55, -6.6, 0.35);
+      cabinet(g, 3.76, -6.45, -Math.PI / 2, 1.6, 0.48, 0.4, 0x8f6540, 3, 1); tv(g, 3.94, -6.45);
+      addLamp(g, 1.3, 1.6, -8.4, 0xffd29d, 1.0, 5, true, true);
     } else if (opt === 'pantry') {
-      // L-shape kitchenette along north (Z=-5.78) and west (X=1.35)
-      cabinet(g, 2.48, -5.85, Math.PI, 2.75, 0.88, 0.62, 0xf2f0ec, 5, 1);
-      g.add(box(2.78, 0.05, 0.66, 0xd8cfc2, 2.48, 0.88, -5.85, 0.4));
-      cabinet(g, 1.38, -7.12, Math.PI / 2, 1.55, 0.88, 0.62, 0xf2f0ec, 3, 1);
-      g.add(box(0.66, 0.05, 1.92, 0xd8cfc2, 1.38, 0.88, -6.95, 0.4));
-      // Sink & stove top
-      g.add(box(0.56, 0.03, 0.44, 0x6b7280, 2.15, 0.93, -5.85, 0.3, 0.7));
-      g.add(box(0.62, 0.02, 0.46, 0x181a1d, 3.15, 0.93, -5.85, 0.2, 0.5));
-      // Mini bar counter + 2 barstools
-      g.add(box(1.35, 1.0, 0.48, 0x8f6641, 2.85, 0, -7.25, 0.65));
-      g.add(cyl(0.18, 0.16, 0.68, 0x2b3036, 2.52, 0, -7.75, 14, 0.6));
-      g.add(cyl(0.18, 0.16, 0.68, 0x2b3036, 3.18, 0, -7.75, 14, 0.6));
-      addLamp(g, 2.85, 1.95, -7.25, 0xffd08f, 1.1, 5.5, true, false);
-      plant(g, 3.58, -8.35, 0.88);
+      cabinet(g, 2.51, -5.81, Math.PI, 2.94, 0.88, 0.6, 0xf2f0ec, 5, 1);
+      cabinet(g, 1.34, -6.86, Math.PI / 2, 1.48, 0.88, 0.6, 0xf2f0ec, 3, 1);
+      g.add(box(0.55, 0.03, 0.42, 0x6b7280, 2.2, 0.88, -5.81, 0.3, 0.7));
+      g.add(box(0.6, 0.02, 0.44, 0x181a1d, 3.3, 0.88, -5.81, 0.2, 0.5));
+      table(g, 3.45, -7.95, 0.38, 0.9);
+      [-7.35, -8.55].forEach(z => g.add(cyl(0.18, 0.15, 0.62, 0x2b3036, 3.45, 0, z, 18, 0.6)));
+      addLamp(g, 3.3, 1.95, -7.9, 0xffd08f, 1.1, 5.5, true, false);
     } else if (opt === 'kids') {
-      makeBed(g, 1.62, -6.75, 0, 0.9, 1.9, 0xf7f5f0, 0x7fa3a0);
-      makeBed(g, 3.36, -6.75, 0, 0.9, 1.9, 0xf7f5f0, 0xd3a15f);
-      cabinet(g, 2.49, -5.8, Math.PI, 0.55, 0.55, 0.42, 0xe9e3d8, 0, 3);
-      cabinet(g, 1.34, -8.3, Math.PI / 2, 1.0, 1.8, 0.5, 0xe9e3d8, 2, 1);
-      addLamp(g, 2.49, 0.72, -5.8, 0xffd29d, 0.9, 4.5);
+      makeBed(g, 1.57, -6.53, Math.PI, 0.9, 1.9, 0xf7f5f0, 0x7fa3a0);
+      makeBed(g, 3.43, -6.53, Math.PI, 0.9, 1.9, 0xf7f5f0, 0xd3a15f);
+      stand(2.5);
+      cabinet(g, 1.29, -8.35, Math.PI / 2, 1.1, 1.8, 0.5, 0xe9e3d8, 2, 1);
     } else if (opt === 'study') {
-      g.add(box(1.7, 0.05, 0.65, 0xa8784e, 2.5, 0.73, -5.9, 0.55));
-      cabinet(g, 1.9, -5.9, Math.PI, 0.45, 0.73, 0.55, 0x8f6641, 0, 3);
-      cabinet(g, 3.1, -5.9, Math.PI, 0.45, 0.73, 0.55, 0x8f6641, 1, 1);
-      makeChair(g, 2.5, -6.55, 0, 0x3b444f, 0x1c1f24);
-      makeSofa(g, 1.6, -7.8, Math.PI / 2, 0x9a6f5a, 1.6);
-      cabinet(g, 3.7, -7.4, -Math.PI / 2, 1.6, 1.0, 0.4, 0xe8e2d8, 3, 1);
-      addLamp(g, 3.0, 1.1, -5.8, 0xffe4b8, 0.9, 4.5);
+      g.add(box(1.7, 0.05, 0.65, 0xa8784e, 2.5, 0.73, -5.83, 0.55));
+      cabinet(g, 1.9, -5.83, Math.PI, 0.45, 0.73, 0.55, 0x8f6641, 0, 3);
+      cabinet(g, 3.1, -5.83, Math.PI, 0.45, 0.73, 0.55, 0x8f6641, 1, 1);
+      makeChair(g, 2.5, -6.45, 0, 0x3b444f, 0x1c1f24);
+      makeSofa(g, 1.47, -7.45, Math.PI / 2, 0x9a6f5a, 1.6);
+      cabinet(g, 3.76, -6.75, -Math.PI / 2, 1.0, 0.9, 0.4, 0xe8e2d8, 2, 1);
+      addLamp(g, 3.15, 1.0, -5.75, 0xffe4b8, 0.9, 4.5);
     }
     applyLightLevels();
   }
